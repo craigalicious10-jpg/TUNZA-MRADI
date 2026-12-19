@@ -1,0 +1,6 @@
+{
+  "name": "Tunza Mradi",
+  "description": "Private black portfolio app to save your school project folders, photos, videos, and documents safely on your phone.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

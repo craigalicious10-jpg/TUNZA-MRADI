@@ -1,0 +1,212 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Deny all reads and writes by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable Global Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidPathway(pathway) {
+      return pathway in ['STEM', 'SOCIAL_SCIENCES', 'ARTS_SPORTS', 'JUNIOR_GENERAL'];
+    }
+
+    function isValidSelfRating(rating) {
+      return rating in ['NONE', 'EE', 'ME', 'AE', 'BE'];
+    }
+
+    function isValidLearnerProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.grade is int && data.grade >= 1 && data.grade <= 12 &&
+             data.pathway is string && isValidPathway(data.pathway) &&
+             data.schoolName is string && data.schoolName.size() <= 100 &&
+             data.schoolCode is string && data.schoolCode.size() <= 32 &&
+             data.birthYear is int && data.birthYear >= 1990 && data.birthYear <= 2022 &&
+             data.minorAccount is bool &&
+             data.consentGiven is bool &&
+             data.guardianName is string && data.guardianName.size() <= 80 &&
+             data.consentMethod is string && data.consentMethod in ['IN_APP_GUARDIAN', 'SCHOOL_PAPER', 'NONE'] &&
+             (!('consentAt' in data) || (data.consentAt is timestamp && data.consentAt <= request.time)) &&
+             data.consentWithdrawn is bool &&
+             data.language is string && data.language in ['en', 'sw'] &&
+             data.storageUsedBytes is int && data.storageUsedBytes >= 0 && data.storageUsedBytes <= 1073741824;
+    }
+
+    function isValidPortfolioProject(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.description is string && data.description.size() <= 1000 &&
+             data.learningAreaId is string && data.learningAreaId.size() >= 1 && data.learningAreaId.size() <= 64 &&
+             data.learningAreaName is string && data.learningAreaName.size() >= 1 && data.learningAreaName.size() <= 100 &&
+             data.pathway is string && isValidPathway(data.pathway) &&
+             data.grade is int && data.grade >= 1 && data.grade <= 12 &&
+             data.term is int && data.term >= 1 && data.term <= 3 &&
+             data.schoolYear is int && data.schoolYear >= 2020 && data.schoolYear <= 2035 &&
+             data.competencyIds is list && data.competencyIds.size() >= 1 && data.competencyIds.size() <= 3 &&
+             data.competencyIds[0] is string &&
+             data.reflection is string && data.reflection.size() <= 1500 &&
+             data.selfRating is string && isValidSelfRating(data.selfRating) &&
+             data.itemKinds is list && data.itemKinds.size() <= 4 &&
+             (data.itemKinds.size() == 0 || data.itemKinds[0] is string) &&
+             data.itemCount is int && data.itemCount >= 0 && data.itemCount <= 500 &&
+             data.totalBytes is int && data.totalBytes >= 0 && data.totalBytes <= 1073741824 &&
+             (!('coverThumbBase64' in data) || (data.coverThumbBase64 is string && data.coverThumbBase64.size() <= 120000)) &&
+             data.trashed is bool &&
+             (!('trashedAt' in data) || (data.trashedAt is timestamp && data.trashedAt <= request.time));
+    }
+
+    function isValidPortfolioItem(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.projectId is string && data.projectId.size() >= 1 && data.projectId.size() <= 128 &&
+             data.kind is string && data.kind in ['photo', 'video', 'document', 'note'] &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.caption is string && data.caption.size() <= 500 &&
+             data.noteContent is string && data.noteContent.size() <= 100000 &&
+             data.mimeType is string && data.mimeType.size() <= 100 &&
+             data.fileName is string && data.fileName.size() <= 160 &&
+             data.localUri is string && data.localUri.size() <= 500 &&
+             (!('thumbBase64' in data) || (data.thumbBase64 is string && data.thumbBase64.size() <= 120000)) &&
+             data.sizeBytes is int && data.sizeBytes >= 0 && data.sizeBytes <= 104857600 &&
+             data.durationSeconds is int && data.durationSeconds >= 0 && data.durationSeconds <= 120 &&
+             data.syncStatus is string && data.syncStatus in ['synced', 'queued', 'local_only'] &&
+             data.exifStripped is bool;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'grade', 'pathway', 'schoolName', 'schoolCode',
+                         'birthYear', 'minorAccount', 'consentGiven', 'guardianName', 'consentMethod',
+                         'consentWithdrawn', 'language', 'storageUsedBytes', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'grade', 'pathway', 'schoolName', 'schoolCode',
+                         'birthYear', 'minorAccount', 'consentGiven', 'guardianName', 'consentMethod',
+                         'consentAt', 'consentWithdrawn', 'language', 'storageUsedBytes', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidLearnerProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidLearnerProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'grade', 'pathway', 'schoolName', 'schoolCode',
+                         'birthYear', 'minorAccount', 'consentGiven', 'guardianName', 'consentMethod',
+                         'consentAt', 'consentWithdrawn', 'language', 'storageUsedBytes', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /projects/{projectId} {
+        allow get: if isOwner(userId) && isValidId(projectId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'title', 'description', 'learningAreaId', 'learningAreaName',
+                           'pathway', 'grade', 'term', 'schoolYear', 'competencyIds', 'reflection',
+                           'selfRating', 'itemKinds', 'itemCount', 'totalBytes', 'trashed',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'title', 'description', 'learningAreaId', 'learningAreaName',
+                           'pathway', 'grade', 'term', 'schoolYear', 'competencyIds', 'reflection',
+                           'selfRating', 'itemKinds', 'itemCount', 'totalBytes', 'coverThumbBase64',
+                           'trashed', 'trashedAt', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidPortfolioProject(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         isValidPortfolioProject(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'description', 'learningAreaId', 'learningAreaName',
+                           'pathway', 'grade', 'term', 'schoolYear', 'competencyIds', 'reflection',
+                           'selfRating', 'itemKinds', 'itemCount', 'totalBytes', 'coverThumbBase64',
+                           'trashed', 'trashedAt', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(projectId);
+
+        match /items/{itemId} {
+          allow get: if isOwner(userId) && isValidId(projectId) && isValidId(itemId);
+          allow list: if isOwner(userId) && isValidId(projectId);
+
+          allow create: if isOwner(userId) &&
+                           isValidId(projectId) &&
+                           isValidId(itemId) &&
+                           incoming().userId == request.auth.uid &&
+                           incoming().projectId == projectId &&
+                           incoming().keys().hasAll([
+                             'userId', 'projectId', 'kind', 'title', 'caption', 'noteContent',
+                             'mimeType', 'fileName', 'localUri', 'sizeBytes', 'durationSeconds',
+                             'syncStatus', 'exifStripped', 'createdAt', 'updatedAt'
+                           ]) &&
+                           incoming().keys().hasOnly([
+                             'userId', 'projectId', 'kind', 'title', 'caption', 'noteContent',
+                             'mimeType', 'fileName', 'localUri', 'thumbBase64', 'sizeBytes', 'durationSeconds',
+                             'syncStatus', 'exifStripped', 'createdAt', 'updatedAt'
+                           ]) &&
+                           incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                           incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                           isValidPortfolioItem(incoming()) &&
+                           exists(/databases/$(database)/documents/users/$(userId)/projects/$(projectId));
+
+          allow update: if isOwner(userId) &&
+                           isValidId(projectId) &&
+                           isValidId(itemId) &&
+                           isValidPortfolioItem(incoming()) &&
+                           incoming().userId == existing().userId &&
+                           incoming().projectId == existing().projectId &&
+                           incoming().createdAt == existing().createdAt &&
+                           incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'title', 'caption', 'noteContent', 'mimeType', 'fileName', 'localUri',
+                             'thumbBase64', 'sizeBytes', 'durationSeconds', 'syncStatus', 'exifStripped', 'updatedAt'
+                           ]);
+
+          allow delete: if isOwner(userId) && isValidId(projectId) && isValidId(itemId);
+        }
+      }
+    }
+  }
+}
