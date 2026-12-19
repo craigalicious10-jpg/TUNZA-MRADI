@@ -1,321 +1,71 @@
 {
   "entities": {
-    "LearnerProfile": {
-      "title": "LearnerProfile",
-      "description": "Private CBC learner account profile, school link, pathway, and under-18 parental consent record.",
+    "StudentProfile": {
+      "title": "StudentProfile",
+      "description": "Private Tunza Mradi student profile keeping only name, email, consent flag, and language preference.",
       "type": "object",
       "properties": {
-        "userId": {
-          "type": "string",
-          "description": "Authenticated Firebase UID matching document ID."
-        },
-        "displayName": {
-          "type": "string",
-          "description": "Learner display name (1 to 80 chars)."
-        },
-        "grade": {
-          "type": "integer",
-          "description": "CBC grade level (1 to 12)."
-        },
-        "pathway": {
-          "type": "string",
-          "enum": ["STEM", "SOCIAL_SCIENCES", "ARTS_SPORTS", "JUNIOR_GENERAL"],
-          "description": "Senior School pathway or Junior School general track."
-        },
-        "schoolName": {
-          "type": "string",
-          "description": "Optional school name (0 to 100 chars)."
-        },
-        "schoolCode": {
-          "type": "string",
-          "description": "Optional school join code (0 to 32 chars)."
-        },
-        "birthYear": {
-          "type": "integer",
-          "description": "Learner birth year (1990 to 2022)."
-        },
-        "minorAccount": {
-          "type": "boolean",
-          "description": "Whether learner is under 18 and requires guardian consent."
-        },
-        "consentGiven": {
-          "type": "boolean",
-          "description": "Whether parental/guardian consent has been confirmed."
-        },
-        "guardianName": {
-          "type": "string",
-          "description": "Name of parent or guardian providing consent (0 to 80 chars)."
-        },
-        "consentMethod": {
-          "type": "string",
-          "enum": ["IN_APP_GUARDIAN", "SCHOOL_PAPER", "NONE"],
-          "description": "Method used to record parental consent."
-        },
-        "consentAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server timestamp when consent was recorded (submitted via FieldValue.serverTimestamp())."
-        },
-        "consentWithdrawn": {
-          "type": "boolean",
-          "description": "Whether guardian consent has been withdrawn."
-        },
-        "language": {
-          "type": "string",
-          "enum": ["en", "sw"],
-          "description": "Preferred UI language code (English or Kiswahili)."
-        },
-        "storageUsedBytes": {
-          "type": "integer",
-          "description": "Total portfolio media bytes used against the 1 GB learner quota."
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server creation timestamp via FieldValue.serverTimestamp()."
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server update timestamp via FieldValue.serverTimestamp()."
-        }
+        "userId": { "type": "string", "description": "Firebase Auth UID matching document ID." },
+        "displayName": { "type": "string", "description": "Editable student name (1 to 80 chars)." },
+        "email": { "type": "string", "description": "Student Google account email (private to owner)." },
+        "consentGiven": { "type": "boolean", "description": "Parent or guardian permission tick box confirmed." },
+        "language": { "type": "string", "enum": ["en", "sw"], "description": "Preferred UI language (English or Kiswahili)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server creation timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server update timestamp via FieldValue.serverTimestamp()." }
       },
-      "required": [
-        "userId",
-        "displayName",
-        "grade",
-        "pathway",
-        "schoolName",
-        "schoolCode",
-        "birthYear",
-        "minorAccount",
-        "consentGiven",
-        "guardianName",
-        "consentMethod",
-        "consentWithdrawn",
-        "language",
-        "storageUsedBytes",
-        "createdAt",
-        "updatedAt"
-      ]
+      "required": ["userId", "displayName", "consentGiven", "language", "createdAt", "updatedAt"]
     },
-    "PortfolioProject": {
-      "title": "PortfolioProject",
-      "description": "A CBC portfolio project filed by learning area, grade, term, core competencies, reflection, and self-rating.",
+    "ProjectFolder": {
+      "title": "ProjectFolder",
+      "description": "A school project folder owned by one student, synced online with soft-delete support.",
       "type": "object",
       "properties": {
-        "userId": {
-          "type": "string",
-          "description": "Owner Firebase UID."
-        },
-        "title": {
-          "type": "string",
-          "description": "Project title (1 to 120 chars)."
-        },
-        "description": {
-          "type": "string",
-          "description": "Project description (0 to 1000 chars)."
-        },
-        "learningAreaId": {
-          "type": "string",
-          "description": "Seeded CBC learning area identifier."
-        },
-        "learningAreaName": {
-          "type": "string",
-          "description": "Human-readable learning area name."
-        },
-        "pathway": {
-          "type": "string",
-          "enum": ["STEM", "SOCIAL_SCIENCES", "ARTS_SPORTS", "JUNIOR_GENERAL"],
-          "description": "Pathway tag."
-        },
-        "grade": {
-          "type": "integer",
-          "description": "Grade level (1 to 12)."
-        },
-        "term": {
-          "type": "integer",
-          "description": "School term (1 to 3)."
-        },
-        "schoolYear": {
-          "type": "integer",
-          "description": "School calendar year."
-        },
-        "competencyIds": {
-          "type": "array",
-          "description": "1 to 3 CBC core competency tag IDs."
-        },
-        "reflection": {
-          "type": "string",
-          "description": "Learner self-reflection ('What I learned')."
-        },
-        "selfRating": {
-          "type": "string",
-          "enum": ["NONE", "EE", "ME", "AE", "BE"],
-          "description": "Optional learner self-rating."
-        },
-        "itemKinds": {
-          "type": "array",
-          "description": "Distinct item kinds present in this project (photo, video, document, note)."
-        },
-        "itemCount": {
-          "type": "integer",
-          "description": "Total number of items attached to this project."
-        },
-        "totalBytes": {
-          "type": "integer",
-          "description": "Sum of media bytes across items in this project."
-        },
-        "coverThumbBase64": {
-          "type": "string",
-          "description": "Optional compact Base64 JPEG thumbnail of cover photo."
-        },
-        "trashed": {
-          "type": "boolean",
-          "description": "Soft-delete flag for 30-day Recently Deleted safety."
-        },
-        "trashedAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Optional timestamp when moved to Recently Deleted."
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server creation timestamp via FieldValue.serverTimestamp()."
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server update timestamp via FieldValue.serverTimestamp()."
-        }
+        "userId": { "type": "string", "description": "Owner Firebase UID." },
+        "title": { "type": "string", "description": "Project title (1 to 120 chars)." },
+        "subject": { "type": "string", "description": "Subject name as typed by student (0 to 80 chars)." },
+        "description": { "type": "string", "description": "Short project description (0 to 1000 chars)." },
+        "itemCount": { "type": "integer", "description": "Number of files attached to this folder." },
+        "totalBytes": { "type": "integer", "description": "Total file size in bytes." },
+        "coverThumbBase64": { "type": "string", "description": "Optional compact Base64 JPEG thumbnail." },
+        "trashed": { "type": "boolean", "description": "True when in Recently deleted (auto-purged after 30 days)." },
+        "trashedAt": { "type": "string", "format": "date-time", "description": "Timestamp when moved to Recently deleted." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server creation timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server update timestamp via FieldValue.serverTimestamp()." }
       },
-      "required": [
-        "userId",
-        "title",
-        "description",
-        "learningAreaId",
-        "learningAreaName",
-        "pathway",
-        "grade",
-        "term",
-        "schoolYear",
-        "competencyIds",
-        "reflection",
-        "selfRating",
-        "itemKinds",
-        "itemCount",
-        "totalBytes",
-        "trashed",
-        "createdAt",
-        "updatedAt"
-      ]
+      "required": ["userId", "title", "subject", "description", "itemCount", "totalBytes", "trashed", "createdAt", "updatedAt"]
     },
-    "PortfolioItem": {
-      "title": "PortfolioItem",
-      "description": "An evidence item (photo, short video, document, or note) belonging to a learner's project.",
+    "FolderFile": {
+      "title": "FolderFile",
+      "description": "A video, picture, or document attached to a student's project folder.",
       "type": "object",
       "properties": {
-        "userId": {
-          "type": "string",
-          "description": "Owner Firebase UID."
-        },
-        "projectId": {
-          "type": "string",
-          "description": "Parent project document ID."
-        },
-        "kind": {
-          "type": "string",
-          "enum": ["photo", "video", "document", "note"],
-          "description": "Evidence item type."
-        },
-        "title": {
-          "type": "string",
-          "description": "Item title (1 to 120 chars)."
-        },
-        "caption": {
-          "type": "string",
-          "description": "Short caption or filename summary (0 to 500 chars)."
-        },
-        "noteContent": {
-          "type": "string",
-          "description": "Rich/markdown-formatted note text (0 to 100000 chars)."
-        },
-        "mimeType": {
-          "type": "string",
-          "description": "Validated MIME type."
-        },
-        "fileName": {
-          "type": "string",
-          "description": "Original or normalized file name."
-        },
-        "localUri": {
-          "type": "string",
-          "description": "App-private local file path URI for offline/device media vault."
-        },
-        "thumbBase64": {
-          "type": "string",
-          "description": "Optional compact Base64 thumbnail for cross-device/offline preview."
-        },
-        "sizeBytes": {
-          "type": "integer",
-          "description": "File or note size in bytes."
-        },
-        "durationSeconds": {
-          "type": "integer",
-          "description": "Video clip duration in seconds (0 to 120)."
-        },
-        "syncStatus": {
-          "type": "string",
-          "enum": ["synced", "queued", "local_only"],
-          "description": "Offline queue / cloud sync state."
-        },
-        "exifStripped": {
-          "type": "boolean",
-          "description": "Whether GPS/EXIF metadata was stripped on-device."
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server creation timestamp via FieldValue.serverTimestamp()."
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server update timestamp via FieldValue.serverTimestamp()."
-        }
+        "userId": { "type": "string", "description": "Owner Firebase UID." },
+        "projectId": { "type": "string", "description": "Parent folder document ID." },
+        "kind": { "type": "string", "enum": ["photo", "video", "document"], "description": "File category." },
+        "fileName": { "type": "string", "description": "Original display file name (1 to 160 chars)." },
+        "mimeType": { "type": "string", "description": "MIME type string." },
+        "localUri": { "type": "string", "description": "Device-local URI for fast offline viewing." },
+        "thumbBase64": { "type": "string", "description": "Optional compact Base64 thumbnail for cross-device preview." },
+        "sizeBytes": { "type": "integer", "description": "File size in bytes." },
+        "durationSeconds": { "type": "integer", "description": "Video duration in seconds if applicable." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server creation timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server update timestamp via FieldValue.serverTimestamp()." }
       },
-      "required": [
-        "userId",
-        "projectId",
-        "kind",
-        "title",
-        "caption",
-        "noteContent",
-        "mimeType",
-        "fileName",
-        "localUri",
-        "sizeBytes",
-        "durationSeconds",
-        "syncStatus",
-        "exifStripped",
-        "createdAt",
-        "updatedAt"
-      ]
+      "required": ["userId", "projectId", "kind", "fileName", "mimeType", "localUri", "sizeBytes", "durationSeconds", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
     "/users/{userId}": {
-      "schema": { "$ref": "#/entities/LearnerProfile" },
-      "description": "Private learner profile and under-18 parental consent metadata."
+      "schema": { "$ref": "#/entities/StudentProfile" },
+      "description": "Private student profile holding only name, email, consent tick, and language."
     },
     "/users/{userId}/projects/{projectId}": {
-      "schema": { "$ref": "#/entities/PortfolioProject" },
-      "description": "Learner's CBC portfolio projects scoped strictly to the owner UID."
+      "schema": { "$ref": "#/entities/ProjectFolder" },
+      "description": "Student project folders isolated strictly to owner UID."
     },
     "/users/{userId}/projects/{projectId}/items/{itemId}": {
-      "schema": { "$ref": "#/entities/PortfolioItem" },
-      "description": "Evidence items (photos, videos, documents, notes) inside a learner's project."
+      "schema": { "$ref": "#/entities/FolderFile" },
+      "description": "Files (videos, pictures, documents) inside a student folder."
     }
   }
 }

@@ -57,9 +57,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.MediaVaultManager
 import com.example.data.PendingFileInfo
+import com.example.i18n.AppStrings
 
 @Composable
 fun CreateFolderScreen(
+    strings: AppStrings,
     mediaVault: MediaVaultManager,
     busyMessage: String?,
     onBack: () -> Unit,
@@ -109,7 +111,6 @@ fun CreateFolderScreen(
                 .widthIn(max = 640.dp)
                 .fillMaxSize()
         ) {
-            // Top bar
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -123,12 +124,12 @@ fun CreateFolderScreen(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = strings.backLabel,
                         tint = MaterialTheme.colorScheme.onBackground
                     )
                 }
                 Text(
-                    text = "Create Folder",
+                    text = strings.createFolderTitle,
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onBackground
                 )
@@ -136,7 +137,6 @@ fun CreateFolderScreen(
 
             HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
 
-            // Form content
             Column(
                 modifier = Modifier
                     .weight(1f)
@@ -148,8 +148,8 @@ fun CreateFolderScreen(
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text("Project title") },
-                    placeholder = { Text("e.g. Solar Water Heater") },
+                    label = { Text(strings.projectTitleLabel) },
+                    placeholder = { Text(strings.projectTitleHint) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.Sentences,
@@ -165,8 +165,8 @@ fun CreateFolderScreen(
                 OutlinedTextField(
                     value = subject,
                     onValueChange = { subject = it },
-                    label = { Text("Subject") },
-                    placeholder = { Text("e.g. Maths or Integrated Science") },
+                    label = { Text(strings.subjectLabel) },
+                    placeholder = { Text(strings.subjectHint) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.Words,
@@ -182,8 +182,8 @@ fun CreateFolderScreen(
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it },
-                    label = { Text("Short description") },
-                    placeholder = { Text("What did you do in this project?") },
+                    label = { Text(strings.descriptionLabel) },
+                    placeholder = { Text(strings.descriptionHint) },
                     minLines = 3,
                     maxLines = 6,
                     keyboardOptions = KeyboardOptions(
@@ -196,7 +196,6 @@ fun CreateFolderScreen(
                         .testTag("folder_description_input")
                 )
 
-                // Add files button
                 OutlinedButton(
                     onClick = { filePicker.launch(arrayOf("*/*")) },
                     enabled = busyMessage == null,
@@ -217,7 +216,7 @@ fun CreateFolderScreen(
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = if (pendingFiles.isEmpty()) "Add files" else "Add more files",
+                        text = if (pendingFiles.isEmpty()) strings.addFiles else strings.addMoreFiles,
                         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold)
                     )
                 }
@@ -225,7 +224,7 @@ fun CreateFolderScreen(
                 if (pendingFiles.isNotEmpty()) {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(
-                            text = if (pendingFiles.size == 1) "1 file ready" else "${pendingFiles.size} files ready",
+                            text = strings.filesReadyText(pendingFiles.size),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -258,17 +257,15 @@ fun CreateFolderScreen(
                                             overflow = TextOverflow.Ellipsis
                                         )
                                         Text(
-                                            text = "${fileKindLabel(file.kind)} · ${formatFileSize(file.sizeBytes)}",
+                                            text = "${strings.kindLabel(file.kind)} · ${formatFileSize(file.sizeBytes)}",
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
-                                    IconButton(
-                                        onClick = { pendingFiles.remove(file) }
-                                    ) {
+                                    IconButton(onClick = { pendingFiles.remove(file) }) {
                                         Icon(
                                             imageVector = Icons.Filled.Close,
-                                            contentDescription = "Remove ${file.displayName}",
+                                            contentDescription = strings.remove,
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.size(20.dp)
                                         )
@@ -279,14 +276,13 @@ fun CreateFolderScreen(
                     }
                 } else {
                     Text(
-                        text = "Pick videos, pictures, or documents from your phone.",
+                        text = strings.filesPickerHint,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.outline
                     )
                 }
             }
 
-            // Pinned Save Folder CTA
             Surface(
                 color = MaterialTheme.colorScheme.background,
                 modifier = Modifier.fillMaxWidth()
@@ -320,7 +316,7 @@ fun CreateFolderScreen(
                             .testTag("save_folder_button")
                     ) {
                         Text(
-                            text = "Save Folder",
+                            text = strings.saveFolder,
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                         )
                     }

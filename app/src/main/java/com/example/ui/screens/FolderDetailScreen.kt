@@ -29,6 +29,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.outlined.InsertDriveFile
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -37,6 +38,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -53,27 +56,31 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.MediaVaultManager
+import com.example.i18n.AppStrings
+import com.example.model.FolderFile
 import com.example.model.ItemKind
-import com.example.model.PortfolioItem
-import com.example.model.PortfolioProject
+import com.example.model.ProjectFolder
 
 @Composable
 fun FolderDetailScreen(
-    folder: PortfolioProject,
-    files: List<PortfolioItem>,
+    folder: ProjectFolder,
+    files: List<FolderFile>,
+    strings: AppStrings,
     mediaVault: MediaVaultManager,
     busyMessage: String?,
     onBack: () -> Unit,
+    onEditFolder: (title: String, subject: String, description: String) -> Unit,
     onAddFiles: (List<Uri>) -> Unit,
-    onDeleteFile: (PortfolioItem) -> Unit,
-    onDeleteFolder: () -> Unit,
+    onRemoveFile: (FolderFile) -> Unit,
+    onMoveToTrash: () -> Unit,
     onMessage: (String) -> Unit
 ) {
     BackHandler(enabled = busyMessage == null, onBack = onBack)
 
-    var showDeleteFolderDialog by remember { mutableStateOf(false) }
-    var fileToDelete by remember { mutableStateOf<PortfolioItem?>(null) }
-    var viewingFile by remember { mutableStateOf<PortfolioItem?>(null) }
+    var showEditDialog by remember { mutableStateOf(false) }
+    var showTrashDialog by remember { mutableStateOf(false) }
+    var fileToRemove by remember { mutableStateOf<FolderFile?>(null) }
+    var viewingFile by remember { mutableStateOf<FolderFile?>(null) }
 
     val filePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenMultipleDocuments()
@@ -93,7 +100,7 @@ fun FolderDetailScreen(
                 .widthIn(max = 640.dp)
                 .fillMaxSize()
         ) {
-            // Top bar with Back and Delete Folder
+            // Top bar with Back, Edit, and Delete (Move to Recently deleted)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -108,21 +115,44 @@ fun FolderDetailScreen(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back to portfolio",
+                        contentDescription = strings.backLabel,
                         tint = MaterialTheme.colorScheme.onBackground
                     )
                 }
 
-                IconButton(
-                    onClick = { showDeleteFolderDialog = true },
-                    enabled = busyMessage == null,
-                    modifier = Modifier.testTag("delete_folder_button")
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.DeleteOutline,
-                        contentDescription = "Delete folder",
-                        tint = MaterialTheme.colorScheme.error
-                    )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(
+                        onClick = { showEditDialog = true },
+                        enabled = busyMessage == null,
+                        modifier = Modifier
+                            .height(48.dp)
+                            .testTag("edit_folder_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Edit,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onBackground,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = strings.edit,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    }
+
+                    IconButton(
+                        onClick = { showTrashDialog = true },
+                        enabled = busyMessage == null,
+                        modifier = Modifier.testTag("delete_folder_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.DeleteOutline,
+                            contentDescription = strings.delete,
+                            tint = MaterialTheme.colorScheme.error
+                        )
+                    }
                 }
             }
 
@@ -135,7 +165,6 @@ fun FolderDetailScreen(
                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                // Folder summary card
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
@@ -148,7 +177,7 @@ fun FolderDetailScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = folder.learningAreaName.ifBlank { "General" },
+                                text = folder.subject.ifBlank { strings.generalSubject },
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -184,11 +213,7 @@ fun FolderDetailScreen(
 
                 item {
                     Text(
-                        text = when (files.size) {
-                            0 -> "Files"
-                            1 -> "1 file"
-                            else -> "${files.size} files"
-                        },
+                        text = strings.fileCountText(files.size),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -215,7 +240,7 @@ fun FolderDetailScreen(
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
-                                    text = "No files in this folder yet. Tap Add files below.",
+                                    text = strings.noFilesYet,
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -225,15 +250,15 @@ fun FolderDetailScreen(
                 } else {
                     items(files, key = { it.id }) { item ->
                         FolderFileRow(
-                            item = item,
+                            file = item,
+                            strings = strings,
                             onClick = { viewingFile = item },
-                            onDelete = { fileToDelete = item }
+                            onDelete = { fileToRemove = item }
                         )
                     }
                 }
             }
 
-            // Bottom pinned Add files CTA
             Surface(
                 color = MaterialTheme.colorScheme.background,
                 modifier = Modifier.fillMaxWidth()
@@ -264,7 +289,7 @@ fun FolderDetailScreen(
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            text = "Add files",
+                            text = strings.addFiles,
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                         )
                     }
@@ -277,86 +302,79 @@ fun FolderDetailScreen(
         }
     }
 
-    viewingFile?.let { item ->
+    viewingFile?.let { file ->
         MediaViewerDialog(
-            item = item,
+            file = file,
+            strings = strings,
             mediaVault = mediaVault,
             onDismiss = { viewingFile = null },
             onError = onMessage
         )
     }
 
-    if (showDeleteFolderDialog) {
+    if (showEditDialog) {
+        EditFolderDialog(
+            folder = folder,
+            strings = strings,
+            onCancel = { showEditDialog = false },
+            onSave = { title, subject, description ->
+                showEditDialog = false
+                onEditFolder(title, subject, description)
+            }
+        )
+    }
+
+    if (showTrashDialog) {
         AlertDialog(
-            onDismissRequest = { showDeleteFolderDialog = false },
+            onDismissRequest = { showTrashDialog = false },
             containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            title = {
-                Text(
-                    text = "Delete folder?",
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-            },
-            text = {
-                Text(
-                    text = "This will remove \"${folder.title}\" and all its files from your phone.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            },
+            title = { Text(strings.moveToTrashTitle, color = MaterialTheme.colorScheme.onBackground) },
+            text = { Text(strings.moveToTrashMessage, color = MaterialTheme.colorScheme.onSurfaceVariant) },
             confirmButton = {
                 Button(
                     onClick = {
-                        showDeleteFolderDialog = false
-                        onDeleteFolder()
+                        showTrashDialog = false
+                        onMoveToTrash()
                     },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.error,
                         contentColor = MaterialTheme.colorScheme.onError
                     )
                 ) {
-                    Text("Delete")
+                    Text(strings.moveToTrashConfirm)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteFolderDialog = false }) {
-                    Text("Cancel", color = MaterialTheme.colorScheme.onBackground)
+                TextButton(onClick = { showTrashDialog = false }) {
+                    Text(strings.cancel, color = MaterialTheme.colorScheme.onBackground)
                 }
             }
         )
     }
 
-    fileToDelete?.let { item ->
+    fileToRemove?.let { file ->
         AlertDialog(
-            onDismissRequest = { fileToDelete = null },
+            onDismissRequest = { fileToRemove = null },
             containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            title = {
-                Text(
-                    text = "Remove file?",
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-            },
-            text = {
-                Text(
-                    text = "Remove \"${item.fileName.ifBlank { item.title }}\" from this folder?",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            },
+            title = { Text(strings.removeFileTitle, color = MaterialTheme.colorScheme.onBackground) },
+            text = { Text(file.fileName, color = MaterialTheme.colorScheme.onSurfaceVariant) },
             confirmButton = {
                 Button(
                     onClick = {
-                        fileToDelete = null
-                        onDeleteFile(item)
+                        fileToRemove = null
+                        onRemoveFile(file)
                     },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.error,
                         contentColor = MaterialTheme.colorScheme.onError
                     )
                 ) {
-                    Text("Remove")
+                    Text(strings.remove)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { fileToDelete = null }) {
-                    Text("Cancel", color = MaterialTheme.colorScheme.onBackground)
+                TextButton(onClick = { fileToRemove = null }) {
+                    Text(strings.cancel, color = MaterialTheme.colorScheme.onBackground)
                 }
             }
         )
@@ -364,21 +382,108 @@ fun FolderDetailScreen(
 }
 
 @Composable
+private fun EditFolderDialog(
+    folder: ProjectFolder,
+    strings: AppStrings,
+    onCancel: () -> Unit,
+    onSave: (title: String, subject: String, description: String) -> Unit
+) {
+    var title by remember { mutableStateOf(folder.title) }
+    var subject by remember { mutableStateOf(folder.subject) }
+    var description by remember { mutableStateOf(folder.description) }
+
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedBorderColor = MaterialTheme.colorScheme.primary,
+        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+        focusedLabelColor = MaterialTheme.colorScheme.primary,
+        unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        focusedTextColor = MaterialTheme.colorScheme.onBackground,
+        unfocusedTextColor = MaterialTheme.colorScheme.onBackground,
+        cursorColor = MaterialTheme.colorScheme.primary,
+        focusedContainerColor = MaterialTheme.colorScheme.background,
+        unfocusedContainerColor = MaterialTheme.colorScheme.background
+    )
+
+    AlertDialog(
+        onDismissRequest = onCancel,
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        title = { Text(strings.editFolderTitle, color = MaterialTheme.colorScheme.onBackground) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = title,
+                    onValueChange = { title = it },
+                    label = { Text(strings.projectTitleLabel) },
+                    singleLine = true,
+                    colors = fieldColors,
+                    shape = MaterialTheme.shapes.small,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("edit_folder_title_input")
+                )
+                OutlinedTextField(
+                    value = subject,
+                    onValueChange = { subject = it },
+                    label = { Text(strings.subjectLabel) },
+                    singleLine = true,
+                    colors = fieldColors,
+                    shape = MaterialTheme.shapes.small,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("edit_folder_subject_input")
+                )
+                OutlinedTextField(
+                    value = description,
+                    onValueChange = { description = it },
+                    label = { Text(strings.descriptionLabel) },
+                    minLines = 3,
+                    maxLines = 5,
+                    colors = fieldColors,
+                    shape = MaterialTheme.shapes.small,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("edit_folder_description_input")
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = { onSave(title.trim(), subject.trim(), description.trim()) },
+                enabled = title.trim().isNotEmpty(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                modifier = Modifier.testTag("edit_folder_save_button")
+            ) {
+                Text(strings.save)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onCancel) {
+                Text(strings.cancel, color = MaterialTheme.colorScheme.onBackground)
+            }
+        }
+    )
+}
+
+@Composable
 private fun FolderFileRow(
-    item: PortfolioItem,
+    file: FolderFile,
+    strings: AppStrings,
     onClick: () -> Unit,
     onDelete: () -> Unit
 ) {
-    val kind = ItemKind.fromCode(item.kind)
+    val kind = ItemKind.fromCode(file.kind)
     val meta = buildString {
-        append(fileKindLabel(kind))
-        val dur = formatDuration(item.durationSeconds)
+        append(strings.kindLabel(kind))
+        val dur = formatDuration(file.durationSeconds)
         if (dur.isNotEmpty()) {
             append(" · ")
             append(dur)
         }
         append(" · ")
-        append(formatFileSize(item.sizeBytes))
+        append(formatFileSize(file.sizeBytes))
     }
 
     Surface(
@@ -398,7 +503,7 @@ private fun FolderFileRow(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Base64Thumbnail(
-                base64 = item.thumbBase64,
+                base64 = file.thumbBase64,
                 kind = kind,
                 modifier = Modifier.size(52.dp)
             )
@@ -407,7 +512,7 @@ private fun FolderFileRow(
                 verticalArrangement = Arrangement.spacedBy(3.dp)
             ) {
                 Text(
-                    text = item.fileName.ifBlank { item.title },
+                    text = file.fileName,
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onBackground,
                     maxLines = 1,
@@ -422,7 +527,7 @@ private fun FolderFileRow(
             IconButton(onClick = onDelete) {
                 Icon(
                     imageVector = Icons.Filled.DeleteOutline,
-                    contentDescription = "Remove ${item.fileName}",
+                    contentDescription = strings.removeFileTitle,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp)
                 )

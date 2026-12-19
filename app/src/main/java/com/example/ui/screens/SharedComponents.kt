@@ -12,6 +12,7 @@ import android.widget.VideoView
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,6 +28,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
@@ -55,6 +57,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -64,8 +68,10 @@ import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import com.example.R
 import com.example.data.MediaVaultManager
+import com.example.i18n.AppStrings
+import com.example.model.AppLanguage
+import com.example.model.FolderFile
 import com.example.model.ItemKind
-import com.example.model.PortfolioItem
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -73,7 +79,7 @@ import java.util.Locale
 
 @Composable
 fun BookAndPenLogo(
-    size: Dp = 156.dp,
+    size: Dp = 148.dp,
     modifier: Modifier = Modifier
 ) {
     Image(
@@ -82,6 +88,56 @@ fun BookAndPenLogo(
         contentScale = ContentScale.Fit,
         modifier = modifier.size(size)
     )
+}
+
+@Composable
+fun LanguageToggleRow(
+    language: AppLanguage,
+    strings: AppStrings,
+    onSelect: (AppLanguage) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shape = RoundedCornerShape(999.dp),
+        modifier = modifier
+    ) {
+        Row(modifier = Modifier.padding(4.dp)) {
+            listOf(
+                AppLanguage.EN to strings.langEnglish,
+                AppLanguage.SW to strings.langKiswahili
+            ).forEach { (lang, label) ->
+                val selected = language == lang
+                Surface(
+                    color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer,
+                    shape = RoundedCornerShape(999.dp),
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .clickable { onSelect(lang) }
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .height(40.dp)
+                            .padding(horizontal = 18.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.labelLarge.copy(
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                            ),
+                            color = if (selected) {
+                                MaterialTheme.colorScheme.onPrimary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+                        )
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -148,19 +204,13 @@ fun fileKindIcon(kind: ItemKind) = when (kind) {
     else -> Icons.Filled.Description
 }
 
-fun fileKindLabel(kind: ItemKind): String = when (kind) {
-    ItemKind.PHOTO -> "Picture"
-    ItemKind.VIDEO -> "Video"
-    else -> "Document"
-}
-
 fun formatDisplayDate(millis: Long): String {
     val formatter = SimpleDateFormat("d MMM yyyy", Locale.getDefault())
     return formatter.format(Date(millis))
 }
 
 fun formatFileSize(bytes: Long): String {
-    if (bytes <= 0L) return "Saved"
+    if (bytes <= 0L) return "0 KB"
     val kb = bytes / 1024.0
     return when {
         kb < 1024.0 -> "${kb.toInt().coerceAtLeast(1)} KB"
@@ -178,20 +228,20 @@ fun formatDuration(seconds: Int): String {
 fun openFileExternally(
     context: Context,
     mediaVault: MediaVaultManager,
-    item: PortfolioItem,
+    file: FolderFile,
     onNoApp: (String) -> Unit
 ) {
-    val shareUri = mediaVault.getShareableUri(item.localUri)
+    val shareUri = mediaVault.getShareableUri(file.localUri)
     if (shareUri == null) {
-        onNoApp("This file is no longer available on the phone.")
+        onNoApp("Full file is stored on the phone where you added it.")
         return
     }
     val intent = Intent(Intent.ACTION_VIEW).apply {
-        setDataAndType(shareUri, item.mimeType.ifBlank { "*/*" })
+        setDataAndType(shareUri, file.mimeType.ifBlank { "*/*" })
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
     try {
-        context.startActivity(Intent.createChooser(intent, item.fileName))
+        context.startActivity(Intent.createChooser(intent, file.fileName))
     } catch (_: ActivityNotFoundException) {
         onNoApp("No app on your phone can open this file type.")
     } catch (_: Exception) {
@@ -234,30 +284,31 @@ fun BusyOverlay(message: String) {
 
 @Composable
 fun MediaViewerDialog(
-    item: PortfolioItem,
+    file: FolderFile,
+    strings: AppStrings,
     mediaVault: MediaVaultManager,
     onDismiss: () -> Unit,
     onError: (String) -> Unit
 ) {
     val context = LocalContext.current
-    val kind = ItemKind.fromCode(item.kind)
-    val shareUri = remember(item.localUri) { mediaVault.getShareableUri(item.localUri) }
-    val localFile = remember(item.localUri) {
+    val kind = ItemKind.fromCode(file.kind)
+    val shareUri = remember(file.localUri) { mediaVault.getShareableUri(file.localUri) }
+    val localFile = remember(file.localUri) {
         runCatching {
-            val path = Uri.parse(item.localUri).path
+            val path = Uri.parse(file.localUri).path
             if (path != null) File(path).takeIf { it.exists() } else null
         }.getOrNull()
     }
-    val isTextFile = remember(item.mimeType, item.fileName) {
-        val lower = item.fileName.lowercase()
-        item.mimeType.startsWith("text/") ||
+    val isTextFile = remember(file.mimeType, file.fileName) {
+        val lower = file.fileName.lowercase()
+        file.mimeType.startsWith("text/") ||
             lower.endsWith(".txt") || lower.endsWith(".md") || lower.endsWith(".csv")
     }
     var textContent by remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(item.localUri, isTextFile) {
+    LaunchedEffect(file.localUri, isTextFile) {
         if (isTextFile) {
-            textContent = mediaVault.readTextPreview(item.localUri)
+            textContent = mediaVault.readTextPreview(file.localUri)
         }
     }
 
@@ -282,32 +333,34 @@ fun MediaViewerDialog(
                     IconButton(onClick = onDismiss) {
                         Icon(
                             imageVector = Icons.Filled.Close,
-                            contentDescription = "Close viewer",
+                            contentDescription = strings.closeViewerLabel,
                             tint = MaterialTheme.colorScheme.onBackground
                         )
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = item.fileName.ifBlank { item.title },
+                            text = file.fileName,
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onBackground,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "${fileKindLabel(kind)} · ${formatFileSize(item.sizeBytes)}",
+                            text = "${strings.kindLabel(kind)} · ${formatFileSize(file.sizeBytes)}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    IconButton(
-                        onClick = { openFileExternally(context, mediaVault, item, onError) }
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.OpenInNew,
-                            contentDescription = "Open with another app",
-                            tint = MaterialTheme.colorScheme.onBackground
-                        )
+                    if (localFile != null) {
+                        IconButton(
+                            onClick = { openFileExternally(context, mediaVault, file, onError) }
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+                                contentDescription = strings.openWithAnotherApp,
+                                tint = MaterialTheme.colorScheme.onBackground
+                            )
+                        }
                     }
                 }
 
@@ -321,12 +374,33 @@ fun MediaViewerDialog(
                         kind == ItemKind.PHOTO && localFile != null -> {
                             AsyncImage(
                                 model = localFile,
-                                contentDescription = item.fileName,
+                                contentDescription = file.fileName,
                                 contentScale = ContentScale.Fit,
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .padding(12.dp)
                             )
+                        }
+                        kind == ItemKind.PHOTO && !file.thumbBase64.isNullOrBlank() -> {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
+                                modifier = Modifier.padding(20.dp)
+                            ) {
+                                Base64Thumbnail(
+                                    base64 = file.thumbBase64,
+                                    kind = ItemKind.PHOTO,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(280.dp)
+                                )
+                                Text(
+                                    text = strings.savedOnOtherPhoneNote,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
                         }
                         kind == ItemKind.VIDEO && shareUri != null -> {
                             AndroidView(
@@ -341,7 +415,7 @@ fun MediaViewerDialog(
                                             start()
                                         }
                                         setOnErrorListener { _, _, _ ->
-                                            onError("Tap the open button to play this video.")
+                                            onError(strings.openWithAnotherApp)
                                             true
                                         }
                                     }
@@ -383,22 +457,32 @@ fun MediaViewerDialog(
                                     modifier = Modifier.size(64.dp)
                                 )
                                 Text(
-                                    text = item.fileName.ifBlank { item.title },
+                                    text = file.fileName,
                                     style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.onBackground
+                                    color = MaterialTheme.colorScheme.onBackground,
+                                    textAlign = TextAlign.Center
                                 )
-                                OutlinedButton(
-                                    onClick = { openFileExternally(context, mediaVault, item, onError) },
-                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.onBackground),
-                                    modifier = Modifier.height(48.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.AutoMirrored.Filled.OpenInNew,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(18.dp)
+                                if (localFile != null) {
+                                    OutlinedButton(
+                                        onClick = { openFileExternally(context, mediaVault, file, onError) },
+                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onBackground),
+                                        modifier = Modifier.height(48.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Spacer(Modifier.width(8.dp))
+                                        Text(strings.openFile)
+                                    }
+                                } else {
+                                    Text(
+                                        text = strings.savedOnOtherPhoneNote,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        textAlign = TextAlign.Center
                                     )
-                                    Spacer(Modifier.width(8.dp))
-                                    Text("Open file")
                                 }
                             }
                         }

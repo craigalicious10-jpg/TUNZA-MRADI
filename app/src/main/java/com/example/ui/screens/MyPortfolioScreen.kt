@@ -20,16 +20,24 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,16 +49,28 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.i18n.AppStrings
 import com.example.model.ItemKind
-import com.example.model.PortfolioProject
+import com.example.model.ProjectFolder
 
 @Composable
 fun MyPortfolioScreen(
+    strings: AppStrings,
     learnerName: String,
-    folders: List<PortfolioProject>,
+    isGoogleLinked: Boolean,
+    folders: List<ProjectFolder>,
+    totalActiveCount: Int,
+    usedSubjects: List<String>,
+    searchQuery: String,
+    selectedSubject: String?,
+    onSearchChange: (String) -> Unit,
+    onSelectSubject: (String?) -> Unit,
+    onOpenMenu: () -> Unit,
     onOpenFolder: (String) -> Unit,
     onCreateFolder: () -> Unit
 ) {
+    val isFiltering = searchQuery.isNotBlank() || selectedSubject != null
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -63,40 +83,116 @@ fun MyPortfolioScreen(
                 .widthIn(max = 640.dp)
                 .fillMaxSize()
         ) {
-            // Minimal header
+            // Minimal header with Menu button
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 24.dp, vertical = 20.dp),
+                    .padding(start = 20.dp, end = 8.dp, top = 12.dp, bottom = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "My Portfolio",
+                        text = strings.myPortfolioTitle,
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.onBackground
                     )
-                    if (learnerName.isNotBlank()) {
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            text = "$learnerName · Saved on your phone",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                    val modeText = if (isGoogleLinked) strings.savedOnlineLabel else strings.savedOnPhoneLabel
+                    Text(
+                        text = if (learnerName.isNotBlank()) "$learnerName · $modeText" else modeText,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                IconButton(
+                    onClick = onOpenMenu,
+                    modifier = Modifier.testTag("open_menu_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Menu,
+                        contentDescription = strings.menuLabel,
+                        tint = MaterialTheme.colorScheme.onBackground
+                    )
+                }
+            }
+
+            // 1. Search box
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = onSearchChange,
+                placeholder = { Text(strings.searchPlaceholder) },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Filled.Search,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                },
+                trailingIcon = {
+                    if (searchQuery.isNotEmpty()) {
+                        IconButton(onClick = { onSearchChange("") }) {
+                            Icon(
+                                imageVector = Icons.Filled.Close,
+                                contentDescription = strings.clearSearchLabel,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                },
+                singleLine = true,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                    focusedTextColor = MaterialTheme.colorScheme.onBackground,
+                    unfocusedTextColor = MaterialTheme.colorScheme.onBackground,
+                    cursorColor = MaterialTheme.colorScheme.primary,
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer
+                ),
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+                    .testTag("search_folders_input")
+            )
+
+            // 2. Dynamic Subject filter row (All + only used subjects)
+            if (usedSubjects.isNotEmpty()) {
+                LazyRow(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 12.dp, bottom = 10.dp),
+                    contentPadding = PaddingValues(horizontal = 20.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    item {
+                        SubjectFilterPill(
+                            label = strings.filterAll,
+                            selected = selectedSubject == null,
+                            onClick = { onSelectSubject(null) }
+                        )
+                    }
+                    items(usedSubjects, key = { it.lowercase() }) { subject ->
+                        SubjectFilterPill(
+                            label = subject,
+                            selected = selectedSubject.equals(subject, ignoreCase = true),
+                            onClick = {
+                                onSelectSubject(
+                                    if (selectedSubject.equals(subject, ignoreCase = true)) null else subject
+                                )
+                            }
                         )
                     }
                 }
-                BookAndPenLogo(size = 44.dp)
+            } else {
+                Spacer(Modifier.height(12.dp))
             }
 
-            HorizontalDivider(
-                thickness = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant
-            )
+            HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
 
-            // Folder list (newest first) or calm empty state
+            // Folder list or empty / no-match state
             if (folders.isEmpty()) {
                 Box(
                     modifier = Modifier
@@ -116,16 +212,41 @@ fun MyPortfolioScreen(
                             modifier = Modifier.size(56.dp)
                         )
                         Text(
-                            text = "No folders yet",
+                            text = if (isFiltering && totalActiveCount > 0) {
+                                strings.noFolderFound
+                            } else {
+                                strings.noFoldersTitle
+                            },
                             style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onBackground
+                            color = MaterialTheme.colorScheme.onBackground,
+                            textAlign = TextAlign.Center
                         )
                         Text(
-                            text = "Tap Create Folder below to save your first school project.",
+                            text = if (isFiltering && totalActiveCount > 0) {
+                                strings.noFolderFoundSubtitle
+                            } else {
+                                strings.noFoldersSubtitle
+                            },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
                         )
+                        if (isFiltering && totalActiveCount > 0) {
+                            Spacer(Modifier.height(4.dp))
+                            Button(
+                                onClick = onCreateFolder,
+                                shape = MaterialTheme.shapes.medium,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.primary,
+                                    contentColor = MaterialTheme.colorScheme.onPrimary
+                                ),
+                                modifier = Modifier.height(48.dp)
+                            ) {
+                                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(strings.createFolder)
+                            }
+                        }
                     }
                 }
             } else {
@@ -133,19 +254,20 @@ fun MyPortfolioScreen(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth(),
-                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 18.dp),
+                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(folders, key = { it.id }) { folder ->
                         FolderRowCard(
                             folder = folder,
+                            strings = strings,
                             onClick = { onOpenFolder(folder.id) }
                         )
                     }
                 }
             }
 
-            // One large Create Folder button at the bottom
+            // Large pinned Create Folder button at the bottom
             Surface(
                 color = MaterialTheme.colorScheme.background,
                 modifier = Modifier.fillMaxWidth()
@@ -175,7 +297,7 @@ fun MyPortfolioScreen(
                         )
                         Spacer(Modifier.width(10.dp))
                         Text(
-                            text = "Create Folder",
+                            text = strings.createFolder,
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                         )
                     }
@@ -186,8 +308,48 @@ fun MyPortfolioScreen(
 }
 
 @Composable
+private fun SubjectFilterPill(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    Surface(
+        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+        ),
+        shape = RoundedCornerShape(999.dp),
+        modifier = Modifier
+            .clip(RoundedCornerShape(999.dp))
+            .clickable(onClick = onClick)
+    ) {
+        Box(
+            modifier = Modifier
+                .height(48.dp)
+                .padding(horizontal = 18.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                ),
+                color = if (selected) {
+                    MaterialTheme.colorScheme.onPrimary
+                } else {
+                    MaterialTheme.colorScheme.onBackground
+                },
+                maxLines = 1
+            )
+        }
+    }
+}
+
+@Composable
 private fun FolderRowCard(
-    folder: PortfolioProject,
+    folder: ProjectFolder,
+    strings: AppStrings,
     onClick: () -> Unit
 ) {
     Surface(
@@ -243,7 +405,7 @@ private fun FolderRowCard(
                 )
 
                 Text(
-                    text = folder.learningAreaName.ifBlank { "General" },
+                    text = folder.subject.ifBlank { strings.generalSubject },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -266,7 +428,7 @@ private fun FolderRowCard(
                             color = MaterialTheme.colorScheme.outline
                         )
                         Text(
-                            text = if (folder.itemCount == 1) "1 file" else "${folder.itemCount} files",
+                            text = strings.fileCountText(folder.itemCount),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.outline
                         )

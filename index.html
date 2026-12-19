@@ -7,31 +7,26 @@
   <meta name="theme-color" content="#000000" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="description" content="Tunza Mradi: your school projects, kept safe on your device." />
+  <meta name="description" content="Tunza Mradi: your school projects, kept safe." />
   <title>Tunza Mradi</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='24' fill='%23000000'/%3E%3Cpath d='M20 34c16-4 32-2 44 8 12-10 28-12 44-8v58c-16-4-32-2-44 8-12-10-28-12-44-8V34z' fill='%23ffffff'/%3E%3Cpath d='M64 42v58' stroke='%23000000' stroke-width='5'/%3E%3Cpath d='M95 24l10 10-42 42-15 5 5-15L95 24z' fill='%23ffffff' stroke='%23000000' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #000000;
-      --surface: #101010;
-      --surface-elevated: #171717;
-      --border: #282828;
+      --surface: #111111;
+      --surface-high: #1a1a1a;
+      --border: #2c2c2c;
       --border-focus: #ffffff;
       --text: #ffffff;
-      --text-muted: #a0a0a0;
-      --text-subtle: #6e6e6e;
-      --btn-disabled-bg: #1f1f1f;
-      --btn-disabled-fg: #666666;
+      --muted: #a6a6a6;
+      --subtle: #707070;
+      --disabled-bg: #1e1e1e;
+      --disabled-fg: #666666;
       --danger: #ff5c5c;
-      --radius-sm: 10px;
-      --radius-md: 14px;
-      --radius-lg: 18px;
+      --r-sm: 10px;
+      --r-md: 14px;
+      --r-lg: 18px;
       --max-w: 640px;
-      --font-display: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
 
     *, *::before, *::after {
@@ -43,9 +38,9 @@
       margin: 0;
       padding: 0;
       min-height: 100%;
-      background-color: var(--bg);
+      background: var(--bg);
       color: var(--text);
-      font-family: var(--font-body);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       line-height: 1.45;
       color-scheme: dark;
     }
@@ -57,19 +52,15 @@
       overflow-x: hidden;
     }
 
-    button, input, textarea {
-      font-family: inherit;
-      color: inherit;
-    }
+    button, input, textarea { font: inherit; color: inherit; }
 
-    .app-shell {
+    .app {
       width: 100%;
       max-width: var(--max-w);
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
       background: var(--bg);
-      position: relative;
     }
 
     .screen {
@@ -78,53 +69,115 @@
       flex: 1;
       min-height: 100dvh;
     }
+    .screen.active { display: flex; }
 
-    .screen.active {
+    /* Shared controls */
+    .lang-toggle {
       display: flex;
-    }
-
-    /* Screen 1: Enter */
-    .enter-screen {
-      justify-content: center;
-      align-items: center;
-      padding: max(32px, env(safe-area-inset-top)) 28px max(32px, env(safe-area-inset-bottom));
-    }
-
-    .enter-inner {
       width: 100%;
-      max-width: 440px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      gap: 8px;
     }
-
-    .logo-lg {
-      width: 148px;
-      height: 148px;
-      display: block;
+    .lang-btn {
+      flex: 1;
+      min-height: 48px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
     }
-
-    .logo-sm {
-      width: 44px;
-      height: 44px;
-      flex-shrink: 0;
-      display: block;
-    }
-
-    .brand-title {
-      font-family: var(--font-display);
-      font-size: 32px;
+    .lang-btn.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
       font-weight: 700;
-      letter-spacing: -0.02em;
-      margin: 16px 0 6px;
-      text-align: center;
     }
 
-    .brand-subtitle {
+    .btn-primary {
+      width: 100%;
+      min-height: 56px;
+      border: none;
+      border-radius: var(--r-md);
+      background: var(--text);
+      color: var(--bg);
       font-size: 16px;
-      color: var(--text-muted);
-      margin: 0 0 42px;
-      text-align: center;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      padding: 0 20px;
+    }
+    .btn-primary:disabled {
+      background: var(--disabled-bg);
+      color: var(--disabled-fg);
+      cursor: not-allowed;
+    }
+
+    .btn-outlined {
+      width: 100%;
+      min-height: 50px;
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      background: transparent;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      padding: 0 18px;
+    }
+    .btn-outlined.strong { border-color: var(--text); }
+    .btn-outlined:disabled { color: var(--disabled-fg); border-color: var(--disabled-bg); cursor: not-allowed; }
+
+    .btn-danger {
+      min-height: 48px;
+      border: none;
+      border-radius: var(--r-sm);
+      background: var(--danger);
+      color: #000000;
+      font-weight: 700;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 16px;
+      cursor: pointer;
+    }
+
+    .icon-btn {
+      min-width: 48px;
+      min-height: 48px;
+      border: none;
+      background: transparent;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .icon-btn:hover { background: var(--surface-high); }
+
+    .text-btn {
+      min-height: 48px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 12px;
+      cursor: pointer;
     }
 
     .field-group {
@@ -133,60 +186,99 @@
       flex-direction: column;
       gap: 6px;
     }
-
     .field-label {
       font-size: 13px;
       font-weight: 600;
-      color: var(--text-muted);
-      padding-left: 2px;
+      color: var(--muted);
     }
-
     .text-input, .text-area {
       width: 100%;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
+      border-radius: var(--r-md);
       color: var(--text);
       font-size: 16px;
-      padding: 15px 16px;
+      padding: 14px 16px;
       outline: none;
-      transition: border-color 0.15s ease;
+    }
+    .text-input:focus, .text-area:focus { border-color: var(--border-focus); }
+    .text-input::placeholder, .text-area::placeholder { color: var(--subtle); }
+    .text-area { min-height: 104px; resize: vertical; }
+
+    /* Top bar & sticky bottom */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: max(10px, env(safe-area-inset-top)) 8px 10px;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .topbar-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .text-input::placeholder, .text-area::placeholder {
-      color: var(--text-subtle);
+    .bottom-bar {
+      padding: 14px 20px max(16px, env(safe-area-inset-bottom));
+      border-top: 1px solid #161616;
+      background: var(--bg);
     }
 
-    .text-input:focus, .text-area:focus {
-      border-color: var(--border-focus);
+    /* Start screen */
+    .start-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
     }
-
-    .text-area {
-      min-height: 112px;
-      resize: vertical;
-      line-height: 1.5;
+    .start-inner {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
     }
-
+    .brand-title {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 4px 0 0;
+      text-align: center;
+    }
+    .brand-sub {
+      font-size: 15px;
+      color: var(--muted);
+      margin: 0 0 8px;
+      text-align: center;
+    }
     .consent-card {
       width: 100%;
-      margin-top: 16px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
+      border-radius: var(--r-md);
       padding: 14px 16px;
       display: flex;
       align-items: center;
       gap: 14px;
       cursor: pointer;
       min-height: 56px;
-      transition: border-color 0.15s ease;
       user-select: none;
     }
-
-    .consent-card.checked {
-      border-color: var(--text);
-    }
-
+    .consent-card.checked { border-color: var(--text); }
     .consent-card input[type="checkbox"] {
       appearance: none;
       -webkit-appearance: none;
@@ -194,20 +286,17 @@
       height: 24px;
       min-width: 24px;
       border-radius: 6px;
-      border: 2px solid var(--text-muted);
+      border: 2px solid var(--muted);
       background: transparent;
       display: grid;
       place-items: center;
-      cursor: pointer;
       margin: 0;
-      transition: background-color 0.12s ease, border-color 0.12s ease;
+      cursor: pointer;
     }
-
     .consent-card input[type="checkbox"]:checked {
       background: var(--text);
       border-color: var(--text);
     }
-
     .consent-card input[type="checkbox"]:checked::after {
       content: "";
       width: 6px;
@@ -216,181 +305,171 @@
       border-width: 0 2.5px 2.5px 0;
       transform: rotate(45deg) translate(-1px, -1px);
     }
-
-    .consent-text {
-      font-size: 14px;
-      color: var(--text);
-      line-height: 1.4;
+    .privacy-note {
+      font-size: 12px;
+      color: var(--subtle);
+      text-align: center;
+      margin: 4px 0 0;
     }
-
-    /* Buttons */
-    .btn-primary {
+    .saved-accounts {
       width: 100%;
-      min-height: 56px;
-      border: none;
-      border-radius: var(--radius-md);
-      background: var(--text);
-      color: var(--bg);
-      font-size: 16px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      cursor: pointer;
-      transition: opacity 0.15s ease, transform 0.08s ease;
-      padding: 0 20px;
-    }
-
-    .btn-primary:active:not(:disabled) {
-      transform: scale(0.985);
-      opacity: 0.9;
-    }
-
-    .btn-primary:disabled {
-      background: var(--btn-disabled-bg);
-      color: var(--btn-disabled-fg);
-      cursor: not-allowed;
-    }
-
-    .btn-outline {
-      width: 100%;
-      min-height: 54px;
-      border: 1px solid var(--text);
-      border-radius: var(--radius-md);
-      background: transparent;
-      color: var(--text);
-      font-size: 15px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      display: flex;
+      flex-direction: column;
       gap: 8px;
-      cursor: pointer;
-      transition: background-color 0.15s ease;
-      padding: 0 18px;
     }
-
-    .btn-outline:hover {
-      background: var(--surface-elevated);
-    }
-
-    .btn-danger {
+    .account-chip {
+      width: 100%;
       min-height: 48px;
-      padding: 0 20px;
-      border: none;
-      border-radius: var(--radius-sm);
-      background: var(--danger);
-      color: #000000;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-    }
-
-    .btn-ghost {
-      min-height: 48px;
-      padding: 0 16px;
-      border: none;
-      border-radius: var(--radius-sm);
-      background: transparent;
-      color: var(--text);
-      font-weight: 600;
-      font-size: 14px;
-      cursor: pointer;
-    }
-
-    .icon-btn {
-      width: 48px;
-      height: 48px;
-      min-width: 48px;
-      border-radius: 999px;
-      border: none;
-      background: transparent;
-      color: var(--text);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: background-color 0.15s ease;
-    }
-
-    .icon-btn:hover {
-      background: var(--surface-elevated);
-    }
-
-    .icon-btn.danger {
-      color: var(--danger);
-    }
-
-    /* Headers */
-    .topbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: max(12px, env(safe-area-inset-top)) 20px 14px;
-      border-bottom: 1px solid var(--border);
-      background: var(--bg);
-      position: sticky;
-      top: 0;
-      z-index: 10;
+      cursor: pointer;
+      text-align: left;
     }
 
-    .topbar.compact {
-      padding: max(8px, env(safe-area-inset-top)) 8px 8px;
-      justify-content: flex-start;
-      gap: 4px;
+    /* Portfolio screen */
+    .portfolio-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: max(14px, env(safe-area-inset-top)) 8px 10px 20px;
     }
-
-    .topbar.spread {
-      padding: max(8px, env(safe-area-inset-top)) 8px 8px;
-    }
-
-    .topbar-title {
-      font-family: var(--font-display);
+    .portfolio-title {
       font-size: 26px;
-      font-weight: 700;
-      margin: 0;
-      letter-spacing: -0.015em;
-    }
-
-    .topbar-title-sm {
-      font-family: var(--font-display);
-      font-size: 20px;
-      font-weight: 600;
+      font-weight: 800;
       margin: 0;
     }
+    .portfolio-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 2px 0 0;
+    }
+    .search-wrap {
+      padding: 0 20px 10px;
+      position: relative;
+    }
+    .search-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      color: var(--text);
+      font-size: 15px;
+      padding: 13px 44px 13px 42px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--border-focus); }
+    .search-icon {
+      position: absolute;
+      left: 34px;
+      top: 50%;
+      transform: translateY(calc(-50% - 5px));
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .search-clear {
+      position: absolute;
+      right: 22px;
+      top: 0;
+      min-width: 48px;
+      min-height: 48px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .search-clear.show { display: flex; }
 
-    .topbar-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 2px;
+    .chips-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 20px 12px;
+      border-bottom: 1px solid var(--border);
+      scrollbar-width: none;
+    }
+    .chips-row::-webkit-scrollbar { display: none; }
+    .chip {
+      min-height: 48px;
+      padding: 0 18px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .chip.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+      font-weight: 700;
     }
 
     .scroll-body {
       flex: 1;
-      padding: 20px;
+      overflow-y: auto;
+      padding: 16px 20px;
       display: flex;
       flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 16px;
+      display: flex;
+      align-items: center;
       gap: 14px;
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
     }
+    .card.static { cursor: default; }
+    .card.col { flex-direction: column; align-items: stretch; gap: 10px; }
 
-    .scroll-body.form-body {
-      gap: 18px;
+    .thumb-box {
+      width: 54px;
+      height: 54px;
+      min-width: 54px;
+      border-radius: var(--r-sm);
+      background: var(--surface-high);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
     }
+    .thumb-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-    .bottom-bar {
-      position: sticky;
-      bottom: 0;
-      background: var(--bg);
-      padding: 14px 20px max(16px, env(safe-area-inset-bottom));
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-      z-index: 10;
+    .meta-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .item-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
+    .item-sub {
+      font-size: 14px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .item-date { font-size: 12px; color: var(--subtle); }
 
-    /* Portfolio cards */
     .empty-state {
       flex: 1;
       display: flex;
@@ -398,1362 +477,1235 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 40px 28px;
+      padding: 36px 24px;
       gap: 12px;
     }
+    .empty-state h3 { margin: 0; font-size: 20px; }
+    .empty-state p { margin: 0; font-size: 14px; color: var(--muted); max-width: 300px; }
 
-    .empty-state h2 {
-      font-family: var(--font-display);
-      font-size: 20px;
-      font-weight: 600;
-      margin: 0;
-    }
+    .detail-title { font-size: 26px; font-weight: 800; margin: 0; word-break: break-word; }
+    .detail-meta { font-size: 14px; color: var(--muted); }
+    .detail-desc { font-size: 16px; margin: 8px 0 0; white-space: pre-wrap; word-break: break-word; }
+    .divider { height: 1px; background: var(--border); border: none; margin: 6px 0; }
 
-    .empty-state p {
-      font-size: 14px;
-      color: var(--text-muted);
-      margin: 0;
-      max-width: 300px;
-    }
-
-    .folder-card {
+    .menu-row {
       width: 100%;
+      min-height: 56px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 16px;
+      border-radius: var(--r-md);
+      padding: 12px 16px;
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
+      cursor: pointer;
       text-align: left;
-      cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .folder-card:hover {
-      background: var(--surface-elevated);
-      border-color: #3a3a3a;
-    }
-
-    .thumb-box {
-      width: 56px;
-      height: 56px;
-      min-width: 56px;
-      border-radius: var(--radius-sm);
-      background: var(--surface-elevated);
-      overflow: hidden;
-      display: grid;
-      place-items: center;
-      position: relative;
-    }
-
-    .thumb-box.sm {
-      width: 52px;
-      height: 52px;
-      min-width: 52px;
-    }
-
-    .thumb-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .thumb-play {
-      position: absolute;
-      width: 26px;
-      height: 26px;
-      border-radius: 999px;
-      background: rgba(0, 0, 0, 0.78);
-      display: grid;
-      place-items: center;
-      color: #ffffff;
-    }
-
-    .card-meta {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .card-title {
-      font-size: 16px;
       font-weight: 600;
-      color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
-    .card-subject {
-      font-size: 14px;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .card-date {
-      font-size: 12px;
-      color: var(--text-subtle);
-    }
-
-    /* File rows */
-    .file-row {
-      width: 100%;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 10px 4px 10px 12px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .file-row.clickable {
-      cursor: pointer;
-      transition: background-color 0.15s ease;
-    }
-
-    .file-row.clickable:hover {
-      background: var(--surface-elevated);
-    }
-
-    .file-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .file-name {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .file-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .helper-text {
-      font-size: 12px;
-      color: var(--text-subtle);
-      margin: 0;
-    }
-
-    .divider {
-      height: 1px;
-      background: var(--border);
-      width: 100%;
-      margin: 4px 0;
-    }
-
-    .detail-title {
-      font-family: var(--font-display);
-      font-size: 26px;
-      font-weight: 700;
-      margin: 0;
-      letter-spacing: -0.015em;
-    }
-
-    .detail-subline {
-      font-size: 14px;
-      color: var(--text-muted);
-      margin-top: 6px;
-    }
-
-    .detail-desc {
-      font-size: 16px;
-      color: var(--text);
-      margin: 12px 0 0;
-      white-space: pre-wrap;
-      line-height: 1.55;
-    }
-
-    .section-label {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin: 0;
-    }
-
-    .empty-files-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 20px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      color: var(--text-muted);
-      font-size: 14px;
-    }
-
-    /* Modals / Overlays */
-    .overlay {
+    /* Dialog & Toast */
+    .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.88);
-      z-index: 100;
+      background: rgba(0, 0, 0, 0.82);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 20px;
+      z-index: 50;
     }
-
-    .overlay.active {
-      display: flex;
-    }
-
-    .dialog-box {
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
       width: 100%;
-      max-width: 380px;
+      max-width: 420px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 22px;
+      border-radius: var(--r-lg);
+      padding: 20px;
       display: flex;
       flex-direction: column;
       gap: 14px;
+      max-height: 90dvh;
+      overflow-y: auto;
     }
-
-    .dialog-box h3 {
-      font-family: var(--font-display);
-      font-size: 20px;
-      margin: 0;
-    }
-
-    .dialog-box p {
-      font-size: 14px;
-      color: var(--text-muted);
-      margin: 0;
-    }
-
-    .dialog-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 6px;
-    }
-
-    .viewer-overlay {
-      position: fixed;
-      inset: 0;
-      background: #000000;
-      z-index: 120;
-      display: none;
-      flex-direction: column;
-    }
-
-    .viewer-overlay.active {
-      display: flex;
-    }
-
-    .viewer-header {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: max(8px, env(safe-area-inset-top)) 8px 8px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .viewer-stage {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      overflow: auto;
-      padding-bottom: max(16px, env(safe-area-inset-bottom));
-    }
-
-    .viewer-stage img {
-      max-width: 100%;
-      max-height: 100%;
-      object-fit: contain;
-      border-radius: 6px;
-    }
-
-    .viewer-stage video {
-      width: 100%;
-      max-height: 100%;
-      border-radius: 8px;
-      background: #000;
-    }
-
-    .viewer-stage iframe {
-      width: 100%;
-      height: 100%;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: #111;
-    }
-
-    .viewer-text {
-      width: 100%;
-      max-width: 640px;
-      height: 100%;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 18px;
-      margin: 0;
-      overflow: auto;
-      white-space: pre-wrap;
-      word-break: break-word;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 14px;
-      line-height: 1.55;
-      color: var(--text);
-    }
-
-    .busy-pill {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 18px 24px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      font-size: 15px;
-    }
-
-    .spinner {
-      width: 22px;
-      height: 22px;
-      border: 2.5px solid #333;
-      border-top-color: #fff;
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
+    .modal-title { font-size: 19px; font-weight: 700; margin: 0; }
+    .modal-text { font-size: 14px; color: var(--muted); margin: 0; word-break: break-word; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+    .viewer-media { width: 100%; max-height: 60dvh; object-fit: contain; border-radius: var(--r-sm); background: #000; }
 
     .toast {
       position: fixed;
+      bottom: max(90px, env(safe-area-inset-bottom));
       left: 50%;
-      bottom: calc(92px + env(safe-area-inset-bottom));
-      transform: translateX(-50%) translateY(12px);
-      background: var(--surface-elevated);
-      border: 1px solid var(--border);
+      transform: translateX(-50%);
+      background: #222222;
       color: var(--text);
+      border: 1px solid var(--border);
       padding: 12px 18px;
-      border-radius: var(--radius-md);
+      border-radius: 999px;
       font-size: 14px;
+      font-weight: 600;
+      z-index: 80;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.18s ease, transform 0.18s ease;
-      z-index: 150;
-      max-width: calc(100% - 32px);
+      transition: opacity 0.2s ease;
+      max-width: calc(100vw - 32px);
       text-align: center;
     }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-    }
+    .toast.show { opacity: 1; }
+    .hidden-input { display: none; }
+    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
   </style>
 </head>
 <body>
-  <main class="app-shell">
-    <!-- Screen 1: Enter -->
-    <section id="screen-enter" class="screen enter-screen" aria-label="Enter Tunza Mradi">
-      <div class="enter-inner">
-        <svg class="logo-lg" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="White open book with a pen logo">
-          <!-- Open book outer frame -->
-          <path d="M22 44C42 38 62 40 78 52V120C62 108 42 106 22 112V44Z" fill="#FFFFFF"/>
-          <path d="M138 44C118 38 98 40 82 52V120C98 108 118 106 138 112V44Z" fill="#FFFFFF"/>
-          <!-- Outer spine wings -->
-          <path d="M14 48H20V116H71C74 121 86 121 89 116H140V48H146V122H92C87 128 73 128 68 122H14V48Z" fill="#FFFFFF"/>
-          <!-- Center gutter -->
-          <rect x="78" y="48" width="4" height="70" fill="#000000"/>
-          <!-- Diagonal fountain pen cutting cleanly across right page -->
-          <g transform="translate(0,0)">
-            <path d="M118 28L130 40L81 89L59 99L69 77L118 28Z" fill="#FFFFFF" stroke="#000000" stroke-width="5.5" stroke-linejoin="round"/>
-            <line x1="99" y1="47" x2="111" y2="59" stroke="#000000" stroke-width="4"/>
-            <line x1="69" y1="77" x2="81" y2="89" stroke="#000000" stroke-width="4"/>
-            <circle cx="71" cy="87" r="3" fill="#000000"/>
-            <line x1="59" y1="99" x2="70" y2="88" stroke="#000000" stroke-width="2.5"/>
-          </g>
-        </svg>
+  <main class="app">
+    <!-- START SCREEN -->
+    <section id="screen-start" class="screen">
+      <div class="start-wrap">
+        <div class="start-inner">
+          <div class="lang-toggle">
+            <button type="button" class="lang-btn" data-lang="en">English</button>
+            <button type="button" class="lang-btn" data-lang="sw">Kiswahili</button>
+          </div>
 
-        <h1 class="brand-title">Tunza Mradi</h1>
-        <p class="brand-subtitle">Your school projects, kept safe</p>
+          <svg width="124" height="124" viewBox="0 0 128 128" fill="none" aria-label="Tunza Mradi Logo">
+            <path d="M18 32c18-5 35-2 46 9 11-11 28-14 46-9v62c-18-5-35-2-46 9-11-11-28-14-46-9V32z" fill="#ffffff"/>
+            <path d="M64 41v62" stroke="#000000" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M96 20l12 12-45 45-17 5 5-17L96 20z" fill="#ffffff" stroke="#000000" stroke-width="5" stroke-linejoin="round"/>
+          </svg>
 
-        <div class="field-group">
-          <label class="field-label" for="enter-name">Your name</label>
-          <input id="enter-name" class="text-input" type="text" placeholder="Your name" autocomplete="name" maxlength="80" />
+          <h1 class="brand-title">Tunza Mradi</h1>
+          <p class="brand-sub" data-i18n="tagline"></p>
+
+          <div class="field-group">
+            <label class="field-label" for="start-name" data-i18n="yourNameLabel"></label>
+            <input id="start-name" class="text-input" type="text" autocomplete="name" />
+          </div>
+
+          <label id="consent-card" class="consent-card">
+            <input id="start-consent" type="checkbox" />
+            <span class="consent-text" data-i18n="parentConsentLabel"></span>
+          </label>
+
+          <button id="btn-enter" type="button" class="btn-primary" disabled data-i18n="enterButton"></button>
+
+          <div id="saved-accounts-wrap" class="saved-accounts" style="display:none;">
+            <span class="field-label" data-i18n="savedAccountsLabel"></span>
+            <div id="saved-accounts-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+
+          <p class="privacy-note" data-i18n="webPrivacyNote"></p>
         </div>
-
-        <label class="consent-card" id="consent-card" for="enter-consent">
-          <input id="enter-consent" type="checkbox" />
-          <span class="consent-text">My parent or guardian has said it is okay for me to use this app</span>
-        </label>
-
-        <button id="enter-btn" class="btn-primary" type="button" style="margin-top: 28px;" disabled>
-          Enter
-        </button>
       </div>
     </section>
 
-    <!-- Screen 2: My Portfolio -->
-    <section id="screen-portfolio" class="screen" aria-label="My Portfolio">
-      <header class="topbar">
-        <div style="min-width: 0; flex: 1;">
-          <h1 class="topbar-title">My Portfolio</h1>
-          <div id="portfolio-subtitle" class="topbar-sub">Saved on your device</div>
+    <!-- MY PORTFOLIO SCREEN -->
+    <section id="screen-portfolio" class="screen">
+      <header class="portfolio-head">
+        <div style="min-width:0;">
+          <h2 class="portfolio-title" data-i18n="myPortfolioTitle"></h2>
+          <p id="portfolio-subtitle" class="portfolio-sub"></p>
         </div>
-        <svg class="logo-sm" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path d="M22 44C42 38 62 40 78 52V120C62 108 42 106 22 112V44Z" fill="#FFFFFF"/>
-          <path d="M138 44C118 38 98 40 82 52V120C98 108 118 106 138 112V44Z" fill="#FFFFFF"/>
-          <path d="M14 48H20V116H71C74 121 86 121 89 116H140V48H146V122H92C87 128 73 128 68 122H14V48Z" fill="#FFFFFF"/>
-          <rect x="78" y="48" width="4" height="70" fill="#000000"/>
-          <path d="M118 28L130 40L81 89L59 99L69 77L118 28Z" fill="#FFFFFF" stroke="#000000" stroke-width="5.5" stroke-linejoin="round"/>
-          <line x1="99" y1="47" x2="111" y2="59" stroke="#000000" stroke-width="4"/>
-          <line x1="69" y1="77" x2="81" y2="89" stroke="#000000" stroke-width="4"/>
-        </svg>
+        <button id="btn-open-menu" type="button" class="icon-btn" aria-label="Menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>
+          </svg>
+        </button>
       </header>
+
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/>
+          </svg>
+        </span>
+        <input id="search-input" class="search-input" type="search" />
+        <button id="btn-clear-search" type="button" class="search-clear" aria-label="Clear">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div id="subject-chips" class="chips-row" style="display:none;"></div>
 
       <div id="portfolio-list" class="scroll-body"></div>
 
-      <div class="bottom-bar">
-        <button id="open-create-btn" class="btn-primary" type="button">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-          Create Folder
+      <footer class="bottom-bar">
+        <button id="btn-go-create" type="button" class="btn-primary">
+          <span aria-hidden="true" style="font-size:20px;">+</span>
+          <span data-i18n="createFolder"></span>
         </button>
-      </div>
+      </footer>
     </section>
 
-    <!-- Screen 3: Create Folder -->
-    <section id="screen-create" class="screen" aria-label="Create Folder">
-      <header class="topbar compact">
-        <button id="create-back-btn" class="icon-btn" type="button" aria-label="Back to portfolio">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-        </button>
-        <h1 class="topbar-title-sm">Create Folder</h1>
-      </header>
-
-      <div class="scroll-body form-body">
-        <div class="field-group">
-          <label class="field-label" for="folder-title">Project title</label>
-          <input id="folder-title" class="text-input" type="text" placeholder="e.g. Solar Water Heater" maxlength="120" />
+    <!-- CREATE FOLDER SCREEN -->
+    <section id="screen-create" class="screen">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btn-create-back" type="button" class="icon-btn" aria-label="Back">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/>
+            </svg>
+          </button>
+          <h2 class="topbar-title" data-i18n="createFolderTitle"></h2>
         </div>
-
-        <div class="field-group">
-          <label class="field-label" for="folder-subject">Subject</label>
-          <input id="folder-subject" class="text-input" type="text" placeholder="e.g. Maths or Integrated Science" maxlength="80" />
-        </div>
-
-        <div class="field-group">
-          <label class="field-label" for="folder-description">Short description</label>
-          <textarea id="folder-description" class="text-area" placeholder="What did you do in this project?" maxlength="1000"></textarea>
-        </div>
-
-        <input id="create-file-input" class="sr-only" type="file" multiple accept="image/*,video/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.csv,.md,*/*" />
-        <button id="create-add-files-btn" class="btn-outline" type="button">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-          <span id="create-add-files-label">Add files</span>
-        </button>
-
-        <div id="create-files-preview" style="display: flex; flex-direction: column; gap: 10px;"></div>
-        <p id="create-files-hint" class="helper-text">Pick videos, pictures, or documents from your device.</p>
-      </div>
-
-      <div class="bottom-bar">
-        <button id="save-folder-btn" class="btn-primary" type="button" disabled>
-          Save Folder
-        </button>
-      </div>
-    </section>
-
-    <!-- Screen 4: Folder Detail -->
-    <section id="screen-detail" class="screen" aria-label="Folder Details">
-      <header class="topbar spread">
-        <button id="detail-back-btn" class="icon-btn" type="button" aria-label="Back to portfolio">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-        </button>
-        <button id="detail-delete-btn" class="icon-btn danger" type="button" aria-label="Delete folder">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14z"/></svg>
-        </button>
       </header>
 
       <div class="scroll-body">
-        <div>
-          <h1 id="detail-title" class="detail-title"></h1>
-          <div id="detail-subline" class="detail-subline"></div>
-          <p id="detail-description" class="detail-desc"></p>
+        <div class="field-group">
+          <label class="field-label" for="create-title" data-i18n="projectTitleLabel"></label>
+          <input id="create-title" class="text-input" type="text" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="create-subject" data-i18n="subjectLabel"></label>
+          <input id="create-subject" class="text-input" type="text" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="create-desc" data-i18n="descriptionLabel"></label>
+          <textarea id="create-desc" class="text-area"></textarea>
         </div>
 
-        <div class="divider"></div>
-
-        <p id="detail-files-count" class="section-label">Files</p>
-        <div id="detail-files-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
+        <input id="create-file-input" class="hidden-input" type="file" multiple accept="image/*,video/*,.pdf,.doc,.docx,.ppt,.pptx,.txt,.xls,.xlsx" />
+        <button id="btn-create-add-files" type="button" class="btn-outlined strong" data-i18n="addFiles"></button>
+        <div id="create-pending-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <p id="create-file-hint" class="privacy-note" style="text-align:left;" data-i18n="filesPickerHint"></p>
       </div>
 
-      <div class="bottom-bar">
-        <input id="detail-file-input" class="sr-only" type="file" multiple accept="image/*,video/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.csv,.md,*/*" />
-        <button id="detail-add-files-btn" class="btn-primary" type="button">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-          Add files
+      <footer class="bottom-bar">
+        <button id="btn-save-folder" type="button" class="btn-primary" disabled data-i18n="saveFolder"></button>
+      </footer>
+    </section>
+
+    <!-- FOLDER DETAIL SCREEN -->
+    <section id="screen-detail" class="screen">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btn-detail-back" type="button" class="icon-btn" aria-label="Back">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/>
+            </svg>
+          </button>
+        </div>
+        <div style="display:flex;align-items:center;">
+          <button id="btn-detail-edit" type="button" class="text-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+            </svg>
+            <span data-i18n="edit"></span>
+          </button>
+          <button id="btn-detail-trash" type="button" class="icon-btn" style="color:var(--danger);" aria-label="Delete">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="scroll-body">
+        <div id="detail-header"></div>
+        <hr class="divider" />
+        <div id="detail-files-heading" class="field-label"></div>
+        <div id="detail-files-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+
+      <footer class="bottom-bar">
+        <input id="detail-file-input" class="hidden-input" type="file" multiple accept="image/*,video/*,.pdf,.doc,.docx,.ppt,.pptx,.txt,.xls,.xlsx" />
+        <button id="btn-detail-add-files" type="button" class="btn-primary">
+          <span aria-hidden="true" style="font-size:20px;">+</span>
+          <span data-i18n="addFiles"></span>
         </button>
+      </footer>
+    </section>
+
+    <!-- MENU SCREEN -->
+    <section id="screen-menu" class="screen">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btn-menu-back" type="button" class="icon-btn" aria-label="Back">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/>
+            </svg>
+          </button>
+          <h2 class="topbar-title" data-i18n="menuTitle"></h2>
+        </div>
+      </header>
+
+      <div class="scroll-body">
+        <div class="card static">
+          <div class="meta-col">
+            <p id="menu-student-name" class="item-title"></p>
+            <span class="item-date" data-i18n="savedOnDeviceLabel"></span>
+          </div>
+          <button id="btn-menu-edit-name" type="button" class="icon-btn" aria-label="Edit name">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label" data-i18n="languageLabel"></span>
+          <div class="lang-toggle">
+            <button type="button" class="lang-btn" data-lang="en">English</button>
+            <button type="button" class="lang-btn" data-lang="sw">Kiswahili</button>
+          </div>
+        </div>
+
+        <hr class="divider" />
+
+        <button id="btn-open-trash" type="button" class="menu-row">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+          </svg>
+          <span id="menu-trash-label"></span>
+        </button>
+
+        <button id="btn-switch-account" type="button" class="btn-outlined" data-i18n="switchAccount"></button>
+
+        <p class="privacy-note" style="text-align:left;" data-i18n="webPrivacyNote"></p>
+      </div>
+    </section>
+
+    <!-- RECENTLY DELETED SCREEN -->
+    <section id="screen-trash" class="screen">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btn-trash-back" type="button" class="icon-btn" aria-label="Back">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/>
+            </svg>
+          </button>
+          <h2 class="topbar-title" data-i18n="recentlyDeletedTitle"></h2>
+        </div>
+      </header>
+
+      <div class="scroll-body">
+        <p class="privacy-note" style="text-align:left;margin:0;" data-i18n="recentlyDeletedHint"></p>
+        <div id="trash-list" style="display:flex;flex-direction:column;gap:12px;"></div>
       </div>
     </section>
   </main>
 
-  <!-- Confirm Dialog -->
-  <div id="confirm-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
-    <div class="dialog-box">
-      <h3 id="confirm-title">Delete?</h3>
-      <p id="confirm-message"></p>
-      <div class="dialog-actions">
-        <button id="confirm-cancel-btn" class="btn-ghost" type="button">Cancel</button>
-        <button id="confirm-ok-btn" class="btn-danger" type="button">Delete</button>
-      </div>
-    </div>
+  <!-- MODAL -->
+  <div id="modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div id="modal-card" class="modal-card"></div>
   </div>
 
-  <!-- Busy Overlay -->
-  <div id="busy-overlay" class="overlay" aria-live="polite">
-    <div class="busy-pill">
-      <div class="spinner"></div>
-      <span id="busy-message">Saving…</span>
-    </div>
-  </div>
-
-  <!-- Media Viewer -->
-  <div id="viewer-overlay" class="viewer-overlay" role="dialog" aria-modal="true" aria-label="File viewer">
-    <header class="viewer-header">
-      <button id="viewer-close-btn" class="icon-btn" type="button" aria-label="Close viewer">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-      </button>
-      <div style="flex: 1; min-width: 0;">
-        <div id="viewer-filename" class="card-title"></div>
-        <div id="viewer-meta" class="card-date"></div>
-      </div>
-      <a id="viewer-download-btn" class="icon-btn" download aria-label="Download file">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-      </a>
-    </header>
-    <div id="viewer-stage" class="viewer-stage"></div>
-  </div>
-
-  <!-- Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
     (() => {
-      'use strict';
+      "use strict";
 
-      const PROFILE_KEY = 'tunza_mradi_profile_v1';
-      const DB_NAME = 'tunza_mradi_web_db';
+      const TRASH_MS = 30 * 24 * 60 * 60 * 1000;
+      const STORAGE_LANG = "tm_lang";
+      const STORAGE_ACTIVE_USER = "tm_active_user_id";
+      const STORAGE_USERS = "tm_users_v2";
+      const DB_NAME = "tunza_mradi_v2";
       const DB_VERSION = 1;
-      const STORE_FOLDERS = 'folders';
-      const STORE_FILES = 'files';
 
-      let db = null;
-      let activeFolderId = null;
-      let pendingCreateFiles = [];
-      let activeBlobUrls = [];
-      let viewerBlobUrl = null;
-      let toastTimer = null;
-      let confirmCallback = null;
-
-      // Elements
-      const screens = {
-        enter: document.getElementById('screen-enter'),
-        portfolio: document.getElementById('screen-portfolio'),
-        create: document.getElementById('screen-create'),
-        detail: document.getElementById('screen-detail')
+      const I18N = {
+        en: {
+          tagline: "Your school projects, kept safe",
+          yourNameLabel: "Your name",
+          yourNameHint: "Enter your name",
+          parentConsentLabel: "My parent or guardian has said it is okay for me to use this app.",
+          enterButton: "Enter",
+          savedAccountsLabel: "Switch back to a saved student on this device",
+          webPrivacyNote: "We keep only your name so your folders stay safe on this device. Google Sign-In online sync is available in the Android app.",
+          myPortfolioTitle: "My Portfolio",
+          savedOnDeviceLabel: "Saved on this device",
+          searchPlaceholder: "Search my folders",
+          filterAll: "All",
+          noFoldersTitle: "No folders yet",
+          noFoldersSubtitle: "Tap Create Folder below to save your first school project.",
+          noFolderFound: "No folder found",
+          noFolderFoundSubtitle: "Try a different title or start a new folder.",
+          createFolder: "Create Folder",
+          createFolderTitle: "Create Folder",
+          editFolderTitle: "Edit Folder",
+          projectTitleLabel: "Project title",
+          projectTitleHint: "e.g. Solar Water Heater",
+          subjectLabel: "Subject",
+          subjectHint: "e.g. Maths or Science",
+          descriptionLabel: "Short description",
+          descriptionHint: "What did you do in this project?",
+          addFiles: "Add files",
+          addMoreFiles: "Add more files",
+          filesPickerHint: "Pick videos, pictures, or documents from your device.",
+          saveFolder: "Save Folder",
+          save: "Save",
+          cancel: "Cancel",
+          edit: "Edit",
+          remove: "Remove",
+          noFilesYet: "No files in this folder yet. Tap Add files below.",
+          removeFileTitle: "Remove this file?",
+          moveToTrashTitle: "Delete folder?",
+          moveToTrashMessage: "It will move to Recently deleted. You can restore it for 30 days.",
+          moveToTrashConfirm: "Move to Recently deleted",
+          movedToTrashToast: "Moved to Recently deleted",
+          folderSavedToast: "Folder saved",
+          folderUpdatedToast: "Folder updated",
+          fileRemovedToast: "File removed",
+          folderRestoredToast: "Folder restored",
+          folderDeletedForeverToast: "Folder deleted forever",
+          menuTitle: "Menu",
+          editName: "Edit name",
+          saveName: "Save name",
+          nameUpdatedToast: "Name updated",
+          languageLabel: "Language",
+          recentlyDeletedTitle: "Recently deleted",
+          recentlyDeletedEmpty: "Recently deleted is empty.",
+          recentlyDeletedHint: "Folders stay here for 30 days before they are erased for good.",
+          restore: "Restore",
+          deleteForever: "Delete forever",
+          deleteForeverTitle: "Delete forever?",
+          deleteForeverMessage: "This folder and its files will be erased permanently.",
+          switchAccount: "Switch account",
+          generalSubject: "General",
+          picture: "Picture",
+          video: "Video",
+          document: "Document",
+          download: "Download / Open",
+          close: "Close",
+          fileCount: (n) => n === 1 ? "1 file" : n === 0 ? "Files" : `${n} files`,
+          daysLeft: (d) => d <= 1 ? "1 day left" : `${d} days left`,
+          filesAdded: (n) => n === 1 ? "1 file added" : `${n} files added`,
+        },
+        sw: {
+          tagline: "Miradi yako ya shule, mahali pamoja salama",
+          yourNameLabel: "Jina lako",
+          yourNameHint: "Andika jina lako",
+          parentConsentLabel: "Mzazi au mlezi wangu ameniruhusu kutumia programu hii.",
+          enterButton: "Ingia",
+          savedAccountsLabel: "Rudi kwenye akaunti iliyohifadhiwa",
+          webPrivacyNote: "Tunahifadhi jina lako pekee ili folda zako zibaki salama kwenye kifaa hiki. Kuingia na Google mtandaoni kunapatikana kwenye programu ya Android.",
+          myPortfolioTitle: "Jalada Langu",
+          savedOnDeviceLabel: "Imehifadhiwa kwenye kifaa hiki",
+          searchPlaceholder: "Tafuta folda zangu",
+          filterAll: "Zote",
+          noFoldersTitle: "Bado hakuna folda",
+          noFoldersSubtitle: "Bonyeza Unda Folda hapa chini kuhifadhi mradi wako wa kwanza.",
+          noFolderFound: "Hakuna folda iliyopatikana",
+          noFolderFoundSubtitle: "Jaribu jina lingine au unda folda mpya.",
+          createFolder: "Unda Folda",
+          createFolderTitle: "Unda Folda",
+          editFolderTitle: "Hariri Folda",
+          projectTitleLabel: "Kichwa cha mradi",
+          projectTitleHint: "mf. Hita ya Jua",
+          subjectLabel: "Somo",
+          subjectHint: "mf. Hisabati au Sayansi",
+          descriptionLabel: "Maelezo mafupi",
+          descriptionHint: "Ulifanya nini kwenye mradi huu?",
+          addFiles: "Ongeza faili",
+          addMoreFiles: "Ongeza faili zaidi",
+          filesPickerHint: "Chagua video, picha au hati kutoka kwenye kifaa chako.",
+          saveFolder: "Hifadhi Folda",
+          save: "Hifadhi",
+          cancel: "Ghairi",
+          edit: "Hariri",
+          remove: "Ondoa",
+          noFilesYet: "Hakuna faili kwenye folda hii bado. Bonyeza Ongeza faili.",
+          removeFileTitle: "Ondoa faili hii?",
+          moveToTrashTitle: "Futa folda?",
+          moveToTrashMessage: "Itahamishiwa kwenye Vilivyofutwa hivi karibuni. Unaweza kuirejesha ndani ya siku 30.",
+          moveToTrashConfirm: "Hamisha kwenye Vilivyofutwa",
+          movedToTrashToast: "Imehamishwa kwenye Vilivyofutwa",
+          folderSavedToast: "Folda imehifadhiwa",
+          folderUpdatedToast: "Folda imesasishwa",
+          fileRemovedToast: "Faili imeondolewa",
+          folderRestoredToast: "Folda imerejeshwa",
+          folderDeletedForeverToast: "Folda imefutwa kabisa",
+          menuTitle: "Menyu",
+          editName: "Hariri jina",
+          saveName: "Hifadhi jina",
+          nameUpdatedToast: "Jina limesasishwa",
+          languageLabel: "Lugha",
+          recentlyDeletedTitle: "Vilivyofutwa hivi karibuni",
+          recentlyDeletedEmpty: "Hakuna folda iliyofutwa.",
+          recentlyDeletedHint: "Folda hukaa hapa siku 30 kabla ya kufutwa kabisa.",
+          restore: "Rejesha",
+          deleteForever: "Futa kabisa",
+          deleteForeverTitle: "Futa kabisa?",
+          deleteForeverMessage: "Folda hii na faili zake zitafutwa kabisa milele.",
+          switchAccount: "Badilisha akaunti",
+          generalSubject: "Jumla",
+          picture: "Picha",
+          video: "Video",
+          document: "Hati",
+          download: "Pakua / Fungua",
+          close: "Funga",
+          fileCount: (n) => n === 1 ? "Faili 1" : n === 0 ? "Faili" : `Faili ${n}`,
+          daysLeft: (d) => d <= 1 ? "Siku 1 imebaki" : `Siku ${d} zimebaki`,
+          filesAdded: (n) => n === 1 ? "Faili 1 imeongezwa" : `Faili ${n} zimeongezwa`,
+        }
       };
 
-      const enterNameInput = document.getElementById('enter-name');
-      const enterConsentCheckbox = document.getElementById('enter-consent');
-      const consentCard = document.getElementById('consent-card');
-      const enterBtn = document.getElementById('enter-btn');
+      const state = {
+        lang: localStorage.getItem(STORAGE_LANG) === "sw" ? "sw" : "en",
+        users: loadUsers(),
+        activeUserId: localStorage.getItem(STORAGE_ACTIVE_USER) || null,
+        folders: [],
+        searchQuery: "",
+        selectedSubject: null,
+        pendingFiles: [],
+        currentFolderId: null,
+        activeObjectUrls: [],
+      };
 
-      const portfolioSubtitle = document.getElementById('portfolio-subtitle');
-      const portfolioList = document.getElementById('portfolio-list');
-      const openCreateBtn = document.getElementById('open-create-btn');
+      let db = null;
+      let toastTimer = null;
 
-      const createBackBtn = document.getElementById('create-back-btn');
-      const folderTitleInput = document.getElementById('folder-title');
-      const folderSubjectInput = document.getElementById('folder-subject');
-      const folderDescriptionInput = document.getElementById('folder-description');
-      const createFileInput = document.getElementById('create-file-input');
-      const createAddFilesBtn = document.getElementById('create-add-files-btn');
-      const createAddFilesLabel = document.getElementById('create-add-files-label');
-      const createFilesPreview = document.getElementById('create-files-preview');
-      const createFilesHint = document.getElementById('create-files-hint');
-      const saveFolderBtn = document.getElementById('save-folder-btn');
+      function t(key) { return I18N[state.lang][key]; }
 
-      const detailBackBtn = document.getElementById('detail-back-btn');
-      const detailDeleteBtn = document.getElementById('detail-delete-btn');
-      const detailTitle = document.getElementById('detail-title');
-      const detailSubline = document.getElementById('detail-subline');
-      const detailDescription = document.getElementById('detail-description');
-      const detailFilesCount = document.getElementById('detail-files-count');
-      const detailFilesList = document.getElementById('detail-files-list');
-      const detailFileInput = document.getElementById('detail-file-input');
-      const detailAddFilesBtn = document.getElementById('detail-add-files-btn');
-
-      const confirmOverlay = document.getElementById('confirm-overlay');
-      const confirmTitle = document.getElementById('confirm-title');
-      const confirmMessage = document.getElementById('confirm-message');
-      const confirmCancelBtn = document.getElementById('confirm-cancel-btn');
-      const confirmOkBtn = document.getElementById('confirm-ok-btn');
-
-      const busyOverlay = document.getElementById('busy-overlay');
-      const busyMessage = document.getElementById('busy-message');
-
-      const viewerOverlay = document.getElementById('viewer-overlay');
-      const viewerCloseBtn = document.getElementById('viewer-close-btn');
-      const viewerFilename = document.getElementById('viewer-filename');
-      const viewerMeta = document.getElementById('viewer-meta');
-      const viewerDownloadBtn = document.getElementById('viewer-download-btn');
-      const viewerStage = document.getElementById('viewer-stage');
-
-      const toastEl = document.getElementById('toast');
-
-      function showScreen(name) {
-        revokeListBlobs();
-        Object.entries(screens).forEach(([key, el]) => {
-          el.classList.toggle('active', key === name);
-        });
-        window.scrollTo({ top: 0, behavior: 'instant' });
-      }
-
-      function revokeListBlobs() {
-        while (activeBlobUrls.length) {
-          URL.revokeObjectURL(activeBlobUrls.pop());
+      function loadUsers() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_USERS) || "[]");
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
         }
       }
-
-      function showToast(msg) {
-        toastEl.textContent = msg;
-        toastEl.classList.add('show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+      function saveUsers() {
+        localStorage.setItem(STORAGE_USERS, JSON.stringify(state.users));
+      }
+      function currentUser() {
+        return state.users.find((u) => u.id === state.activeUserId) || null;
       }
 
-      function setBusy(msg) {
-        if (msg) {
-          busyMessage.textContent = msg;
-          busyOverlay.classList.add('active');
-        } else {
-          busyOverlay.classList.remove('active');
-        }
+      function uid(prefix) {
+        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
       }
 
-      function openConfirm(title, message, okLabel, onConfirm) {
-        confirmTitle.textContent = title;
-        confirmMessage.textContent = message;
-        confirmOkBtn.textContent = okLabel;
-        confirmCallback = onConfirm;
-        confirmOverlay.classList.add('active');
-      }
-
-      function closeConfirm() {
-        confirmOverlay.classList.remove('active');
-        confirmCallback = null;
-      }
-
-      function formatDate(ms) {
-        return new Date(ms).toLocaleDateString(undefined, {
-          day: 'numeric',
-          month: 'short',
-          year: 'numeric'
-        });
-      }
-
-      function formatSize(bytes) {
-        if (!bytes || bytes <= 0) return 'Saved';
-        const kb = bytes / 1024;
-        if (kb < 1024) return `${Math.max(1, Math.round(kb))} KB`;
-        return `${(kb / 1024).toFixed(1)} MB`;
-      }
-
-      function detectKind(file) {
-        const mime = (file.type || '').toLowerCase();
-        const name = (file.name || '').toLowerCase();
-        if (mime.startsWith('image/') || /\.(jpg|jpeg|png|webp|gif|heic|svg)$/.test(name)) return 'photo';
-        if (mime.startsWith('video/') || /\.(mp4|mov|webm|mkv|3gp|avi)$/.test(name)) return 'video';
-        return 'document';
-      }
-
-      function kindLabel(kind) {
-        if (kind === 'photo') return 'Picture';
-        if (kind === 'video') return 'Video';
-        return 'Document';
-      }
-
-      function makeId(prefix) {
-        return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
-      }
-
-      function createSvgIcon(kind) {
-        const ns = 'http://www.w3.org/2000/svg';
-        const svg = document.createElementNS(ns, 'svg');
-        svg.setAttribute('width', '24');
-        svg.setAttribute('height', '24');
-        svg.setAttribute('viewBox', '0 0 24 24');
-        svg.setAttribute('fill', 'none');
-        svg.setAttribute('stroke', 'currentColor');
-        svg.setAttribute('stroke-width', '2');
-        svg.setAttribute('stroke-linecap', 'round');
-        svg.setAttribute('stroke-linejoin', 'round');
-        const path = document.createElementNS(ns, 'path');
-        if (kind === 'photo') {
-          path.setAttribute('d', 'M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zM8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm12.5 5l-5-5L5 21');
-        } else if (kind === 'video') {
-          path.setAttribute('d', 'M23 7l-7 5 7 5V7zM14 5H3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z');
-        } else if (kind === 'folder') {
-          path.setAttribute('d', 'M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z');
-        } else if (kind === 'trash') {
-          path.setAttribute('d', 'M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14z');
-        } else if (kind === 'close') {
-          path.setAttribute('d', 'M18 6L6 18M6 6l12 12');
-        } else {
-          path.setAttribute('d', 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8M10 9H8');
-        }
-        svg.appendChild(path);
-        return svg;
-      }
-
-      // IndexedDB helpers
-      function openDatabase() {
+      function openDb() {
         return new Promise((resolve, reject) => {
-          if (!window.indexedDB) {
-            reject(new Error('Your browser does not support offline file storage.'));
-            return;
-          }
           const req = indexedDB.open(DB_NAME, DB_VERSION);
           req.onupgradeneeded = () => {
-            const database = req.result;
-            if (!database.objectStoreNames.contains(STORE_FOLDERS)) {
-              database.createObjectStore(STORE_FOLDERS, { keyPath: 'id' });
+            const d = req.result;
+            if (!d.objectStoreNames.contains("folders")) {
+              const s = d.createObjectStore("folders", { keyPath: "id" });
+              s.createIndex("by_user", "userId", { unique: false });
             }
-            if (!database.objectStoreNames.contains(STORE_FILES)) {
-              const fileStore = database.createObjectStore(STORE_FILES, { keyPath: 'id' });
-              fileStore.createIndex('folderId', 'folderId', { unique: false });
+            if (!d.objectStoreNames.contains("files")) {
+              const f = d.createObjectStore("files", { keyPath: "id" });
+              f.createIndex("by_folder", "folderId", { unique: false });
             }
           };
           req.onsuccess = () => resolve(req.result);
-          req.onerror = () => reject(req.error || new Error('Failed to open storage'));
+          req.onerror = () => reject(req.error);
         });
       }
 
-      function txPromise(storeNames, mode, fn) {
+      function tx(storeName, mode, fn) {
         return new Promise((resolve, reject) => {
-          const tx = db.transaction(storeNames, mode);
-          let result;
-          try {
-            result = fn(tx);
-          } catch (err) {
-            reject(err);
-            return;
-          }
-          tx.oncomplete = () => resolve(result && 'result' in result ? result.result : result);
-          tx.onerror = () => reject(tx.error || new Error('Storage error'));
-          tx.onabort = () => reject(tx.error || new Error('Storage error'));
+          const transaction = db.transaction(storeName, mode);
+          const store = transaction.objectStore(storeName);
+          const req = fn(store);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
         });
       }
 
-      async function getAllFolders() {
-        const list = await txPromise(STORE_FOLDERS, 'readonly', tx =>
-          tx.objectStore(STORE_FOLDERS).getAll()
-        );
-        return (list || []).sort((a, b) => b.createdAt - a.createdAt);
-      }
-
-      async function getFolder(id) {
-        return txPromise(STORE_FOLDERS, 'readonly', tx =>
-          tx.objectStore(STORE_FOLDERS).get(id)
-        );
+      async function loadFoldersForUser(userId) {
+        const all = await tx("folders", "readonly", (s) => s.index("by_user").getAll(userId));
+        const now = Date.now();
+        const kept = [];
+        for (const f of all) {
+          if (f.trashed && f.trashedAt && now - f.trashedAt >= TRASH_MS) {
+            await hardDeleteFolder(f.id);
+          } else {
+            kept.push(f);
+          }
+        }
+        kept.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        state.folders = kept;
       }
 
       async function getFilesForFolder(folderId) {
-        const list = await txPromise(STORE_FILES, 'readonly', tx =>
-          tx.objectStore(STORE_FILES).index('folderId').getAll(folderId)
-        );
-        return (list || []).sort((a, b) => b.createdAt - a.createdAt);
+        const files = await tx("files", "readonly", (s) => s.index("by_folder").getAll(folderId));
+        files.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        return files;
       }
 
-      async function saveFolderRecord(folder) {
-        await txPromise(STORE_FOLDERS, 'readwrite', tx =>
-          tx.objectStore(STORE_FOLDERS).put(folder)
-        );
-      }
-
-      async function saveFileRecord(fileRecord) {
-        await txPromise(STORE_FILES, 'readwrite', tx =>
-          tx.objectStore(STORE_FILES).put(fileRecord)
-        );
-      }
-
-      async function deleteFileRecord(folderId, fileId) {
-        await txPromise(STORE_FILES, 'readwrite', tx =>
-          tx.objectStore(STORE_FILES).delete(fileId)
-        );
-        await refreshFolderMeta(folderId);
-      }
-
-      async function deleteFolderAndFiles(folderId) {
+      async function hardDeleteFolder(folderId) {
         const files = await getFilesForFolder(folderId);
-        await txPromise([STORE_FOLDERS, STORE_FILES], 'readwrite', tx => {
-          const fileStore = tx.objectStore(STORE_FILES);
-          files.forEach(f => fileStore.delete(f.id));
-          tx.objectStore(STORE_FOLDERS).delete(folderId);
-        });
-      }
-
-      async function refreshFolderMeta(folderId) {
-        const folder = await getFolder(folderId);
-        if (!folder) return;
-        const files = await getFilesForFolder(folderId);
-        const firstThumb = files.find(f => Boolean(f.thumbDataUrl));
-        folder.fileCount = files.length;
-        folder.coverThumb = firstThumb ? firstThumb.thumbDataUrl : null;
-        await saveFolderRecord(folder);
-      }
-
-      function generatePhotoThumb(file) {
-        return new Promise(resolve => {
-          const url = URL.createObjectURL(file);
-          const img = new Image();
-          img.onload = () => {
-            try {
-              const maxSide = 240;
-              const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-              const w = Math.max(1, Math.round(img.width * scale));
-              const h = Math.max(1, Math.round(img.height * scale));
-              const canvas = document.createElement('canvas');
-              canvas.width = w;
-              canvas.height = h;
-              const ctx = canvas.getContext('2d');
-              ctx.drawImage(img, 0, 0, w, h);
-              resolve(canvas.toDataURL('image/jpeg', 0.72));
-            } catch {
-              resolve(null);
-            } finally {
-              URL.revokeObjectURL(url);
-            }
-          };
-          img.onerror = () => {
-            URL.revokeObjectURL(url);
-            resolve(null);
-          };
-          img.src = url;
-        });
-      }
-
-      async function storePickedFiles(folderId, files, onProgress) {
-        let added = 0;
-        let failed = 0;
-        for (let i = 0; i < files.length; i++) {
-          const file = files[i];
-          if (onProgress) onProgress(i + 1, files.length);
-          try {
-            const kind = detectKind(file);
-            let thumbDataUrl = null;
-            if (kind === 'photo') {
-              thumbDataUrl = await generatePhotoThumb(file);
-            }
-            const record = {
-              id: makeId('file'),
-              folderId,
-              name: file.name || 'Untitled file',
-              mimeType: file.type || 'application/octet-stream',
-              kind,
-              size: file.size || 0,
-              blob: file,
-              thumbDataUrl,
-              createdAt: Date.now()
-            };
-            await saveFileRecord(record);
-            added++;
-          } catch {
-            failed++;
-          }
+        for (const f of files) {
+          await tx("files", "readwrite", (s) => s.delete(f.id));
         }
-        await refreshFolderMeta(folderId);
-        return { added, failed };
+        await tx("folders", "readwrite", (s) => s.delete(folderId));
       }
 
-      // Profile
-      function loadProfile() {
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      function showScreen(id) {
+        document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+        document.getElementById(id).classList.add("active");
+        if (id !== "screen-detail") revokeViewerUrls();
+      }
+
+      function revokeViewerUrls() {
+        while (state.activeObjectUrls.length) {
+          URL.revokeObjectURL(state.activeObjectUrls.pop());
+        }
+      }
+
+      function fmtDate(ms) {
         try {
-          const raw = localStorage.getItem(PROFILE_KEY);
-          if (!raw) return null;
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed.name === 'string' && parsed.name.trim() && parsed.consent === true) {
-            return parsed;
-          }
-          return null;
+          return new Date(ms).toLocaleDateString(state.lang === "sw" ? "sw-KE" : "en-GB", {
+            day: "numeric", month: "short", year: "numeric"
+          });
         } catch {
-          return null;
+          return "";
         }
       }
 
-      function saveProfile(name) {
-        const profile = { name: name.trim(), consent: true, createdAt: Date.now() };
-        localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-        return profile;
+      function fmtSize(bytes) {
+        if (!bytes) return "0 KB";
+        if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
       }
 
-      // Rendering
-      function updateEnterButton() {
-        const hasName = enterNameInput.value.trim().length > 0;
-        const checked = enterConsentCheckbox.checked;
-        consentCard.classList.toggle('checked', checked);
-        enterBtn.disabled = !(hasName && checked);
+      function kindLabel(mime) {
+        if ((mime || "").startsWith("image/")) return t("picture");
+        if ((mime || "").startsWith("video/")) return t("video");
+        return t("document");
       }
 
-      async function renderPortfolio() {
-        const profile = loadProfile();
-        portfolioSubtitle.textContent = profile
-          ? `${profile.name} · Saved on your device`
-          : 'Saved on your device';
-
-        const folders = await getAllFolders();
-        portfolioList.textContent = '';
-
-        if (folders.length === 0) {
-          const empty = document.createElement('div');
-          empty.className = 'empty-state';
-          const icon = createSvgIcon('folder');
-          icon.setAttribute('width', '52');
-          icon.setAttribute('height', '52');
-          icon.style.color = '#a0a0a0';
-          const h2 = document.createElement('h2');
-          h2.textContent = 'No folders yet';
-          const p = document.createElement('p');
-          p.textContent = 'Tap Create Folder below to save your first school project.';
-          empty.append(icon, h2, p);
-          portfolioList.appendChild(empty);
-          return;
-        }
-
-        folders.forEach(folder => {
-          const card = document.createElement('button');
-          card.type = 'button';
-          card.className = 'folder-card';
-
-          const thumb = document.createElement('div');
-          thumb.className = 'thumb-box';
-          if (folder.coverThumb) {
-            const img = document.createElement('img');
-            img.src = folder.coverThumb;
-            img.alt = '';
-            thumb.appendChild(img);
-          } else {
-            const icon = createSvgIcon('folder');
-            icon.style.color = '#ffffff';
-            thumb.appendChild(icon);
-          }
-
-          const meta = document.createElement('div');
-          meta.className = 'card-meta';
-
-          const title = document.createElement('div');
-          title.className = 'card-title';
-          title.textContent = folder.title;
-
-          const subject = document.createElement('div');
-          subject.className = 'card-subject';
-          subject.textContent = folder.subject || 'General';
-
-          const dateRow = document.createElement('div');
-          dateRow.className = 'card-date';
-          const count = folder.fileCount || 0;
-          dateRow.textContent = count > 0
-            ? `${formatDate(folder.createdAt)} · ${count === 1 ? '1 file' : count + ' files'}`
-            : formatDate(folder.createdAt);
-
-          meta.append(title, subject, dateRow);
-          card.append(thumb, meta);
-          card.addEventListener('click', () => openFolderDetail(folder.id));
-          portfolioList.appendChild(card);
-        });
-      }
-
-      function renderCreateFiles() {
-        createFilesPreview.textContent = '';
-        createAddFilesLabel.textContent = pendingCreateFiles.length ? 'Add more files' : 'Add files';
-        createFilesHint.style.display = pendingCreateFiles.length ? 'none' : 'block';
-
-        pendingCreateFiles.forEach((file, idx) => {
-          const kind = detectKind(file);
-          const row = document.createElement('div');
-          row.className = 'file-row';
-
-          const iconWrap = document.createElement('div');
-          iconWrap.className = 'thumb-box sm';
-          const icon = createSvgIcon(kind);
-          icon.style.color = '#ffffff';
-          iconWrap.appendChild(icon);
-
-          const info = document.createElement('div');
-          info.className = 'file-info';
-          const name = document.createElement('div');
-          name.className = 'file-name';
-          name.textContent = file.name;
-          const sub = document.createElement('div');
-          sub.className = 'file-sub';
-          sub.textContent = `${kindLabel(kind)} · ${formatSize(file.size)}`;
-          info.append(name, sub);
-
-          const removeBtn = document.createElement('button');
-          removeBtn.type = 'button';
-          removeBtn.className = 'icon-btn';
-          removeBtn.setAttribute('aria-label', `Remove ${file.name}`);
-          removeBtn.appendChild(createSvgIcon('close'));
-          removeBtn.addEventListener('click', () => {
-            pendingCreateFiles.splice(idx, 1);
-            renderCreateFiles();
+      function el(tag, attrs, children) {
+        const node = document.createElement(tag);
+        if (attrs) {
+          Object.entries(attrs).forEach(([k, v]) => {
+            if (k === "class") node.className = v;
+            else if (k === "text") node.textContent = v;
+            else if (k.startsWith("on") && typeof v === "function") node.addEventListener(k.slice(2), v);
+            else if (v !== null && v !== undefined) node.setAttribute(k, v);
           });
+        }
+        if (Array.isArray(children)) children.forEach((c) => c && node.appendChild(c));
+        return node;
+      }
 
-          row.append(iconWrap, info, removeBtn);
-          createFilesPreview.appendChild(row);
+      function applyLanguage() {
+        document.documentElement.lang = state.lang;
+        document.querySelectorAll(".lang-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.lang === state.lang);
         });
+        document.querySelectorAll("[data-i18n]").forEach((node) => {
+          node.textContent = t(node.dataset.i18n);
+        });
+        document.getElementById("start-name").placeholder = t("yourNameHint");
+        document.getElementById("search-input").placeholder = t("searchPlaceholder");
+        document.getElementById("create-title").placeholder = t("projectTitleHint");
+        document.getElementById("create-subject").placeholder = t("subjectHint");
+        document.getElementById("create-desc").placeholder = t("descriptionHint");
+        document.getElementById("btn-create-add-files").textContent =
+          state.pendingFiles.length ? t("addMoreFiles") : t("addFiles");
       }
 
-      async function openFolderDetail(folderId) {
-        activeFolderId = folderId;
-        const folder = await getFolder(folderId);
-        if (!folder) {
-          showScreen('portfolio');
-          await renderPortfolio();
-          return;
-        }
-        detailTitle.textContent = folder.title;
-        detailSubline.textContent = `${folder.subject || 'General'} · ${formatDate(folder.createdAt)}`;
-        detailDescription.textContent = folder.description || '';
-        detailDescription.style.display = folder.description ? 'block' : 'none';
-
-        await renderDetailFiles(folderId);
-        showScreen('detail');
+      function setLanguage(lang) {
+        state.lang = lang === "sw" ? "sw" : "en";
+        localStorage.setItem(STORAGE_LANG, state.lang);
+        applyLanguage();
+        if (document.getElementById("screen-start").classList.contains("active")) renderStart();
+        if (document.getElementById("screen-portfolio").classList.contains("active")) renderPortfolio();
+        if (document.getElementById("screen-menu").classList.contains("active")) renderMenu();
+        if (document.getElementById("screen-trash").classList.contains("active")) renderTrash();
+        if (document.getElementById("screen-detail").classList.contains("active")) renderDetail();
       }
 
-      async function renderDetailFiles(folderId) {
-        revokeListBlobs();
-        const files = await getFilesForFolder(folderId);
-        detailFilesCount.textContent =
-          files.length === 0 ? 'Files' : files.length === 1 ? '1 file' : `${files.length} files`;
-        detailFilesList.textContent = '';
-
-        if (files.length === 0) {
-          const box = document.createElement('div');
-          box.className = 'empty-files-box';
-          box.appendChild(createSvgIcon('document'));
-          const span = document.createElement('span');
-          span.textContent = 'No files in this folder yet. Tap Add files below.';
-          box.appendChild(span);
-          detailFilesList.appendChild(box);
-          return;
-        }
-
-        files.forEach(file => {
-          const row = document.createElement('div');
-          row.className = 'file-row clickable';
-
-          const thumb = document.createElement('div');
-          thumb.className = 'thumb-box sm';
-          if (file.thumbDataUrl) {
-            const img = document.createElement('img');
-            img.src = file.thumbDataUrl;
-            img.alt = '';
-            thumb.appendChild(img);
-          } else {
-            const icon = createSvgIcon(file.kind);
-            icon.style.color = '#ffffff';
-            thumb.appendChild(icon);
-          }
-          if (file.kind === 'video') {
-            const play = document.createElement('div');
-            play.className = 'thumb-play';
-            play.textContent = '▶';
-            play.style.fontSize = '11px';
-            thumb.appendChild(play);
-          }
-
-          const info = document.createElement('div');
-          info.className = 'file-info';
-          const name = document.createElement('div');
-          name.className = 'file-name';
-          name.textContent = file.name;
-          const sub = document.createElement('div');
-          sub.className = 'file-sub';
-          sub.textContent = `${kindLabel(file.kind)} · ${formatSize(file.size)}`;
-          info.append(name, sub);
-
-          const delBtn = document.createElement('button');
-          delBtn.type = 'button';
-          delBtn.className = 'icon-btn';
-          delBtn.setAttribute('aria-label', `Remove ${file.name}`);
-          delBtn.appendChild(createSvgIcon('trash'));
-          delBtn.addEventListener('click', e => {
-            e.stopPropagation();
-            openConfirm(
-              'Remove file?',
-              `Remove "${file.name}" from this folder?`,
-              'Remove',
-              async () => {
-                await deleteFileRecord(folderId, file.id);
-                await renderDetailFiles(folderId);
-                showToast('File removed');
+      function renderStart() {
+        const listWrap = document.getElementById("saved-accounts-wrap");
+        const list = document.getElementById("saved-accounts-list");
+        list.textContent = "";
+        if (state.users.length > 0) {
+          listWrap.style.display = "flex";
+          state.users.forEach((u) => {
+            list.appendChild(el("button", {
+              type: "button",
+              class: "account-chip",
+              onclick: async () => {
+                state.activeUserId = u.id;
+                localStorage.setItem(STORAGE_ACTIVE_USER, u.id);
+                state.searchQuery = "";
+                state.selectedSubject = null;
+                document.getElementById("search-input").value = "";
+                await loadFoldersForUser(u.id);
+                renderPortfolio();
+                showScreen("screen-portfolio");
               }
-            );
+            }, [
+              el("span", { text: u.name, style: "font-weight:700;" }),
+              el("span", { text: t("enterButton"), style: "font-size:13px;color:var(--muted);" })
+            ]));
           });
+        } else {
+          listWrap.style.display = "none";
+        }
+        updateEnterButton();
+      }
 
-          row.addEventListener('click', () => openViewer(file));
-          row.append(thumb, info, delBtn);
-          detailFilesList.appendChild(row);
+      function updateEnterButton() {
+        const name = document.getElementById("start-name").value.trim();
+        const checked = document.getElementById("start-consent").checked;
+        document.getElementById("consent-card").classList.toggle("checked", checked);
+        document.getElementById("btn-enter").disabled = !(name && checked);
+      }
+
+      function activeFolders() {
+        return state.folders.filter((f) => !f.trashed);
+      }
+      function trashedFolders() {
+        return state.folders.filter((f) => f.trashed).sort((a, b) => (b.trashedAt || 0) - (a.trashedAt || 0));
+      }
+
+      function renderPortfolio() {
+        const user = currentUser();
+        if (!user) { showScreen("screen-start"); return; }
+
+        document.getElementById("portfolio-subtitle").textContent = `${user.name} · ${t("savedOnDeviceLabel")}`;
+
+        const active = activeFolders();
+        const subjectsSeen = new Map();
+        active.forEach((f) => {
+          const s = (f.subject || "").trim();
+          if (s && !subjectsSeen.has(s.toLowerCase())) subjectsSeen.set(s.toLowerCase(), s);
+        });
+        const usedSubjects = Array.from(subjectsSeen.values()).sort((a, b) => a.localeCompare(b));
+
+        if (state.selectedSubject && !subjectsSeen.has(state.selectedSubject.toLowerCase())) {
+          state.selectedSubject = null;
+        }
+
+        const chipsRow = document.getElementById("subject-chips");
+        chipsRow.textContent = "";
+        if (usedSubjects.length > 0) {
+          chipsRow.style.display = "flex";
+          chipsRow.appendChild(el("button", {
+            type: "button",
+            class: `chip${state.selectedSubject === null ? " active" : ""}`,
+            text: t("filterAll"),
+            onclick: () => { state.selectedSubject = null; renderPortfolio(); }
+          }));
+          usedSubjects.forEach((subj) => {
+            const isActive = state.selectedSubject && state.selectedSubject.toLowerCase() === subj.toLowerCase();
+            chipsRow.appendChild(el("button", {
+              type: "button",
+              class: `chip${isActive ? " active" : ""}`,
+              text: subj,
+              onclick: () => { state.selectedSubject = isActive ? null : subj; renderPortfolio(); }
+            }));
+          });
+        } else {
+          chipsRow.style.display = "none";
+        }
+
+        document.getElementById("btn-clear-search").classList.toggle("show", state.searchQuery.length > 0);
+
+        const q = state.searchQuery.trim().toLowerCase();
+        const filtered = active.filter((f) => {
+          const okSearch = !q || (f.title || "").toLowerCase().includes(q);
+          const okSubj = !state.selectedSubject ||
+            (f.subject || "").trim().toLowerCase() === state.selectedSubject.toLowerCase();
+          return okSearch && okSubj;
+        });
+
+        const list = document.getElementById("portfolio-list");
+        list.textContent = "";
+
+        if (filtered.length === 0) {
+          const isFiltering = active.length > 0 && (q || state.selectedSubject);
+          const box = el("div", { class: "empty-state" }, [
+            el("h3", { text: isFiltering ? t("noFolderFound") : t("noFoldersTitle") }),
+            el("p", { text: isFiltering ? t("noFolderFoundSubtitle") : t("noFoldersSubtitle") })
+          ]);
+          if (isFiltering) {
+            box.appendChild(el("button", {
+              type: "button",
+              class: "btn-primary",
+              style: "width:auto;min-height:48px;margin-top:6px;",
+              text: `+ ${t("createFolder")}`,
+              onclick: openCreateFolder
+            }));
+          }
+          list.appendChild(box);
+          return;
+        }
+
+        filtered.forEach((f) => {
+          const thumb = el("div", { class: "thumb-box" });
+          const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          svg.setAttribute("width", "24");
+          svg.setAttribute("height", "24");
+          svg.setAttribute("viewBox", "0 0 24 24");
+          svg.setAttribute("fill", "currentColor");
+          const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          path.setAttribute("d", "M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z");
+          svg.appendChild(path);
+          thumb.appendChild(svg);
+
+          list.appendChild(el("button", {
+            type: "button",
+            class: "card",
+            onclick: () => {
+              state.currentFolderId = f.id;
+              renderDetail();
+              showScreen("screen-detail");
+            }
+          }, [
+            thumb,
+            el("div", { class: "meta-col" }, [
+              el("div", { class: "item-title", text: f.title }),
+              el("div", { class: "item-sub", text: (f.subject || "").trim() || t("generalSubject") }),
+              el("div", { class: "item-date", text: `${fmtDate(f.createdAt)}${f.fileCount ? " · " + t("fileCount")(f.fileCount) : ""}` })
+            ])
+          ]));
         });
       }
 
-      async function openViewer(file) {
-        if (viewerBlobUrl) {
-          URL.revokeObjectURL(viewerBlobUrl);
-          viewerBlobUrl = null;
-        }
-        viewerStage.textContent = '';
-        viewerFilename.textContent = file.name;
-        viewerMeta.textContent = `${kindLabel(file.kind)} · ${formatSize(file.size)}`;
-
-        const blobUrl = URL.createObjectURL(file.blob);
-        viewerBlobUrl = blobUrl;
-        viewerDownloadBtn.href = blobUrl;
-        viewerDownloadBtn.download = file.name;
-
-        const lower = (file.name || '').toLowerCase();
-        const isText = (file.mimeType || '').startsWith('text/') || /\.(txt|md|csv)$/.test(lower);
-        const isPdf = file.mimeType === 'application/pdf' || lower.endsWith('.pdf');
-
-        if (file.kind === 'photo') {
-          const img = document.createElement('img');
-          img.src = blobUrl;
-          img.alt = file.name;
-          viewerStage.appendChild(img);
-        } else if (file.kind === 'video') {
-          const video = document.createElement('video');
-          video.src = blobUrl;
-          video.controls = true;
-          video.playsInline = true;
-          video.autoplay = true;
-          viewerStage.appendChild(video);
-        } else if (isText) {
-          const pre = document.createElement('pre');
-          pre.className = 'viewer-text';
-          pre.textContent = await file.blob.text();
-          viewerStage.appendChild(pre);
-        } else if (isPdf) {
-          const frame = document.createElement('iframe');
-          frame.src = blobUrl;
-          frame.title = file.name;
-          viewerStage.appendChild(frame);
-        } else {
-          const wrap = document.createElement('div');
-          wrap.className = 'empty-state';
-          const icon = createSvgIcon(file.kind);
-          icon.setAttribute('width', '64');
-          icon.setAttribute('height', '64');
-          const title = document.createElement('h2');
-          title.textContent = file.name;
-          const btn = document.createElement('a');
-          btn.className = 'btn-outline';
-          btn.style.maxWidth = '240px';
-          btn.style.textDecoration = 'none';
-          btn.href = blobUrl;
-          btn.download = file.name;
-          btn.textContent = 'Download file';
-          wrap.append(icon, title, btn);
-          viewerStage.appendChild(wrap);
-        }
-
-        viewerOverlay.classList.add('active');
+      function openCreateFolder() {
+        state.pendingFiles = [];
+        document.getElementById("create-title").value = "";
+        document.getElementById("create-subject").value = "";
+        document.getElementById("create-desc").value = "";
+        document.getElementById("btn-save-folder").disabled = true;
+        renderPendingFiles();
+        applyLanguage();
+        showScreen("screen-create");
       }
 
-      function closeViewer() {
-        viewerOverlay.classList.remove('active');
-        viewerStage.textContent = '';
-        if (viewerBlobUrl) {
-          URL.revokeObjectURL(viewerBlobUrl);
-          viewerBlobUrl = null;
+      function renderPendingFiles() {
+        const list = document.getElementById("create-pending-list");
+        const hint = document.getElementById("create-file-hint");
+        list.textContent = "";
+        hint.style.display = state.pendingFiles.length ? "none" : "block";
+        document.getElementById("btn-create-add-files").textContent =
+          state.pendingFiles.length ? t("addMoreFiles") : t("addFiles");
+
+        state.pendingFiles.forEach((file, idx) => {
+          list.appendChild(el("div", { class: "card static", style: "padding:10px 14px;" }, [
+            el("div", { class: "meta-col" }, [
+              el("div", { class: "item-title", style: "font-size:14px;", text: file.name }),
+              el("div", { class: "item-date", text: `${kindLabel(file.type)} · ${fmtSize(file.size)}` })
+            ]),
+            el("button", {
+              type: "button",
+              class: "icon-btn",
+              "aria-label": t("remove"),
+              onclick: () => { state.pendingFiles.splice(idx, 1); renderPendingFiles(); }
+            }, [el("span", { text: "×", style: "font-size:22px;" })])
+          ]));
+        });
+      }
+
+      async function renderDetail() {
+        const folder = state.folders.find((f) => f.id === state.currentFolderId && !f.trashed);
+        if (!folder) { renderPortfolio(); showScreen("screen-portfolio"); return; }
+
+        const head = document.getElementById("detail-header");
+        head.textContent = "";
+        head.appendChild(el("h2", { class: "detail-title", text: folder.title }));
+        head.appendChild(el("div", {
+          class: "detail-meta",
+          style: "margin-top:6px;",
+          text: `${(folder.subject || "").trim() || t("generalSubject")} · ${fmtDate(folder.createdAt)}`
+        }));
+        if ((folder.description || "").trim()) {
+          head.appendChild(el("p", { class: "detail-desc", text: folder.description }));
         }
+
+        const files = await getFilesForFolder(folder.id);
+        document.getElementById("detail-files-heading").textContent = t("fileCount")(files.length);
+
+        const list = document.getElementById("detail-files-list");
+        list.textContent = "";
+        if (!files.length) {
+          list.appendChild(el("div", { class: "card static" }, [
+            el("div", { class: "item-sub", text: t("noFilesYet") })
+          ]));
+          return;
+        }
+
+        files.forEach((f) => {
+          const thumb = el("div", { class: "thumb-box" });
+          if ((f.mimeType || "").startsWith("image/") && f.blob) {
+            const url = URL.createObjectURL(f.blob);
+            state.activeObjectUrls.push(url);
+            thumb.appendChild(el("img", { src: url, alt: f.name }));
+          } else {
+            thumb.appendChild(el("span", {
+              text: (f.mimeType || "").startsWith("video/") ? "▶" : "📄",
+              style: "font-size:20px;"
+            }));
+          }
+
+          list.appendChild(el("div", { class: "card", onclick: () => openFileViewer(f) }, [
+            thumb,
+            el("div", { class: "meta-col" }, [
+              el("div", { class: "item-title", style: "font-size:15px;", text: f.name }),
+              el("div", { class: "item-date", text: `${kindLabel(f.mimeType)} · ${fmtSize(f.size)}` })
+            ]),
+            el("button", {
+              type: "button",
+              class: "icon-btn",
+              "aria-label": t("removeFileTitle"),
+              onclick: (e) => {
+                e.stopPropagation();
+                openConfirmModal(t("removeFileTitle"), f.name, t("remove"), async () => {
+                  await tx("files", "readwrite", (s) => s.delete(f.id));
+                  folder.fileCount = Math.max(0, (folder.fileCount || 1) - 1);
+                  await tx("folders", "readwrite", (s) => s.put(folder));
+                  showToast(t("fileRemovedToast"));
+                  renderDetail();
+                }, true);
+              }
+            }, [el("span", { text: "🗑", style: "font-size:18px;" })])
+          ]));
+        });
+      }
+
+      function renderMenu() {
+        const user = currentUser();
+        if (!user) { showScreen("screen-start"); return; }
+        document.getElementById("menu-student-name").textContent = user.name;
+        const count = trashedFolders().length;
+        document.getElementById("menu-trash-label").textContent =
+          count > 0 ? `${t("recentlyDeletedTitle")} (${count})` : t("recentlyDeletedTitle");
+      }
+
+      function renderTrash() {
+        const list = document.getElementById("trash-list");
+        list.textContent = "";
+        const items = trashedFolders();
+        if (!items.length) {
+          list.appendChild(el("div", { class: "empty-state" }, [
+            el("p", { text: t("recentlyDeletedEmpty") })
+          ]));
+          return;
+        }
+        items.forEach((f) => {
+          const msLeft = TRASH_MS - (Date.now() - (f.trashedAt || Date.now()));
+          const days = Math.max(1, Math.ceil(msLeft / (24 * 60 * 60 * 1000)));
+          list.appendChild(el("div", { class: "card static col" }, [
+            el("div", { class: "item-title", text: f.title }),
+            el("div", { class: "item-date", text: `${(f.subject || "").trim() || t("generalSubject")} · ${t("daysLeft")(days)}` }),
+            el("div", { class: "row-actions" }, [
+              el("button", {
+                type: "button",
+                class: "btn-outlined strong",
+                style: "width:auto;min-height:48px;flex:1;",
+                text: t("restore"),
+                onclick: async () => {
+                  f.trashed = false;
+                  delete f.trashedAt;
+                  await tx("folders", "readwrite", (s) => s.put(f));
+                  showToast(t("folderRestoredToast"));
+                  renderTrash();
+                }
+              }),
+              el("button", {
+                type: "button",
+                class: "btn-danger",
+                style: "flex:1;",
+                text: t("deleteForever"),
+                onclick: () => openConfirmModal(t("deleteForeverTitle"), t("deleteForeverMessage"), t("deleteForever"), async () => {
+                  await hardDeleteFolder(f.id);
+                  state.folders = state.folders.filter((x) => x.id !== f.id);
+                  showToast(t("folderDeletedForeverToast"));
+                  renderTrash();
+                }, true)
+              })
+            ])
+          ]));
+        });
+      }
+
+      function closeModal() {
+        document.getElementById("modal-backdrop").classList.remove("open");
+        document.getElementById("modal-card").textContent = "";
+      }
+
+      function openConfirmModal(title, message, confirmLabel, onConfirm, isDanger) {
+        const card = document.getElementById("modal-card");
+        card.textContent = "";
+        card.appendChild(el("h3", { class: "modal-title", text: title }));
+        card.appendChild(el("p", { class: "modal-text", text: message }));
+        card.appendChild(el("div", { class: "modal-actions" }, [
+          el("button", { type: "button", class: "text-btn", text: t("cancel"), onclick: closeModal }),
+          el("button", {
+            type: "button",
+            class: isDanger ? "btn-danger" : "btn-primary",
+            style: "width:auto;min-height:48px;",
+            text: confirmLabel,
+            onclick: async () => { closeModal(); await onConfirm(); }
+          })
+        ]));
+        document.getElementById("modal-backdrop").classList.add("open");
+      }
+
+      function openEditFolderModal(folder) {
+        const card = document.getElementById("modal-card");
+        card.textContent = "";
+        const titleIn = el("input", { class: "text-input", type: "text", value: folder.title });
+        const subjIn = el("input", { class: "text-input", type: "text", value: folder.subject || "" });
+        const descIn = el("textarea", { class: "text-area" });
+        descIn.value = folder.description || "";
+        const saveBtn = el("button", {
+          type: "button",
+          class: "btn-primary",
+          style: "width:auto;min-height:48px;",
+          text: t("save"),
+          onclick: async () => {
+            const newTitle = titleIn.value.trim();
+            if (!newTitle) return;
+            folder.title = newTitle;
+            folder.subject = subjIn.value.trim();
+            folder.description = descIn.value.trim();
+            await tx("folders", "readwrite", (s) => s.put(folder));
+            closeModal();
+            showToast(t("folderUpdatedToast"));
+            renderDetail();
+          }
+        });
+        titleIn.addEventListener("input", () => { saveBtn.disabled = !titleIn.value.trim(); });
+
+        card.appendChild(el("h3", { class: "modal-title", text: t("editFolderTitle") }));
+        card.appendChild(el("div", { class: "field-group" }, [el("label", { class: "field-label", text: t("projectTitleLabel") }), titleIn]));
+        card.appendChild(el("div", { class: "field-group" }, [el("label", { class: "field-label", text: t("subjectLabel") }), subjIn]));
+        card.appendChild(el("div", { class: "field-group" }, [el("label", { class: "field-label", text: t("descriptionLabel") }), descIn]));
+        card.appendChild(el("div", { class: "modal-actions" }, [
+          el("button", { type: "button", class: "text-btn", text: t("cancel"), onclick: closeModal }),
+          saveBtn
+        ]));
+        document.getElementById("modal-backdrop").classList.add("open");
+      }
+
+      function openEditNameModal(user) {
+        const card = document.getElementById("modal-card");
+        card.textContent = "";
+        const nameIn = el("input", { class: "text-input", type: "text", value: user.name });
+        const saveBtn = el("button", {
+          type: "button",
+          class: "btn-primary",
+          style: "width:auto;min-height:48px;",
+          text: t("saveName"),
+          onclick: () => {
+            const n = nameIn.value.trim();
+            if (!n) return;
+            user.name = n;
+            saveUsers();
+            closeModal();
+            showToast(t("nameUpdatedToast"));
+            renderMenu();
+          }
+        });
+        nameIn.addEventListener("input", () => { saveBtn.disabled = !nameIn.value.trim(); });
+
+        card.appendChild(el("h3", { class: "modal-title", text: t("editName") }));
+        card.appendChild(nameIn);
+        card.appendChild(el("div", { class: "modal-actions" }, [
+          el("button", { type: "button", class: "text-btn", text: t("cancel"), onclick: closeModal }),
+          saveBtn
+        ]));
+        document.getElementById("modal-backdrop").classList.add("open");
+      }
+
+      function openFileViewer(f) {
+        const card = document.getElementById("modal-card");
+        card.textContent = "";
+        card.appendChild(el("h3", { class: "modal-title", style: "font-size:16px;", text: f.name }));
+        let url = null;
+        if (f.blob) {
+          url = URL.createObjectURL(f.blob);
+          state.activeObjectUrls.push(url);
+          if ((f.mimeType || "").startsWith("image/")) {
+            card.appendChild(el("img", { class: "viewer-media", src: url, alt: f.name }));
+          } else if ((f.mimeType || "").startsWith("video/")) {
+            card.appendChild(el("video", { class: "viewer-media", src: url, controls: "" }));
+          }
+        }
+        const actions = el("div", { class: "modal-actions" });
+        if (url) {
+          actions.appendChild(el("a", {
+            class: "btn-outlined strong",
+            style: "width:auto;min-height:48px;text-decoration:none;",
+            href: url,
+            download: f.name,
+            text: t("download")
+          }));
+        }
+        actions.appendChild(el("button", { type: "button", class: "text-btn", text: t("close"), onclick: closeModal }));
+        card.appendChild(actions);
+        document.getElementById("modal-backdrop").classList.add("open");
       }
 
       // Wire events
-      enterNameInput.addEventListener('input', updateEnterButton);
-      enterConsentCheckbox.addEventListener('change', updateEnterButton);
-      enterNameInput.addEventListener('keydown', e => {
-        if (e.key === 'Enter' && !enterBtn.disabled) enterBtn.click();
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.addEventListener("click", () => setLanguage(btn.dataset.lang));
+      });
+      document.getElementById("start-name").addEventListener("input", updateEnterButton);
+      document.getElementById("start-consent").addEventListener("change", updateEnterButton);
+      document.getElementById("btn-enter").addEventListener("click", async () => {
+        const name = document.getElementById("start-name").value.trim();
+        if (!name || !document.getElementById("start-consent").checked) return;
+        const user = { id: uid("stu"), name, createdAt: Date.now() };
+        state.users.unshift(user);
+        saveUsers();
+        state.activeUserId = user.id;
+        localStorage.setItem(STORAGE_ACTIVE_USER, user.id);
+        state.searchQuery = "";
+        state.selectedSubject = null;
+        document.getElementById("search-input").value = "";
+        document.getElementById("start-name").value = "";
+        document.getElementById("start-consent").checked = false;
+        await loadFoldersForUser(user.id);
+        renderPortfolio();
+        showScreen("screen-portfolio");
       });
 
-      enterBtn.addEventListener('click', async () => {
-        const cleanName = enterNameInput.value.trim();
-        if (!cleanName || !enterConsentCheckbox.checked) return;
-        saveProfile(cleanName);
-        showScreen('portfolio');
-        await renderPortfolio();
+      document.getElementById("search-input").addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        renderPortfolio();
+      });
+      document.getElementById("btn-clear-search").addEventListener("click", () => {
+        state.searchQuery = "";
+        document.getElementById("search-input").value = "";
+        renderPortfolio();
       });
 
-      openCreateBtn.addEventListener('click', () => {
-        folderTitleInput.value = '';
-        folderSubjectInput.value = '';
-        folderDescriptionInput.value = '';
-        pendingCreateFiles = [];
-        saveFolderBtn.disabled = true;
-        renderCreateFiles();
-        showScreen('create');
+      document.getElementById("btn-open-menu").addEventListener("click", () => { renderMenu(); showScreen("screen-menu"); });
+      document.getElementById("btn-menu-back").addEventListener("click", () => { renderPortfolio(); showScreen("screen-portfolio"); });
+      document.getElementById("btn-menu-edit-name").addEventListener("click", () => {
+        const u = currentUser(); if (u) openEditNameModal(u);
+      });
+      document.getElementById("btn-open-trash").addEventListener("click", () => { renderTrash(); showScreen("screen-trash"); });
+      document.getElementById("btn-trash-back").addEventListener("click", () => { renderMenu(); showScreen("screen-menu"); });
+      document.getElementById("btn-switch-account").addEventListener("click", () => {
+        state.activeUserId = null;
+        localStorage.removeItem(STORAGE_ACTIVE_USER);
+        state.folders = [];
+        renderStart();
+        showScreen("screen-start");
       });
 
-      createBackBtn.addEventListener('click', async () => {
-        showScreen('portfolio');
-        await renderPortfolio();
+      document.getElementById("btn-go-create").addEventListener("click", openCreateFolder);
+      document.getElementById("btn-create-back").addEventListener("click", () => { renderPortfolio(); showScreen("screen-portfolio"); });
+      document.getElementById("create-title").addEventListener("input", (e) => {
+        document.getElementById("btn-save-folder").disabled = !e.target.value.trim();
       });
-
-      folderTitleInput.addEventListener('input', () => {
-        saveFolderBtn.disabled = folderTitleInput.value.trim().length === 0;
+      document.getElementById("btn-create-add-files").addEventListener("click", () => {
+        document.getElementById("create-file-input").click();
       });
-
-      createAddFilesBtn.addEventListener('click', () => createFileInput.click());
-      createFileInput.addEventListener('change', () => {
-        Array.from(createFileInput.files || []).forEach(f => pendingCreateFiles.push(f));
-        createFileInput.value = '';
-        renderCreateFiles();
+      document.getElementById("create-file-input").addEventListener("change", (e) => {
+        Array.from(e.target.files || []).forEach((f) => state.pendingFiles.push(f));
+        e.target.value = "";
+        renderPendingFiles();
       });
-
-      saveFolderBtn.addEventListener('click', async () => {
-        const title = folderTitleInput.value.trim();
-        if (!title) return;
-        try {
-          setBusy(pendingCreateFiles.length ? 'Saving folder and files…' : 'Saving folder…');
-          const folder = {
-            id: makeId('folder'),
-            title,
-            subject: folderSubjectInput.value.trim(),
-            description: folderDescriptionInput.value.trim(),
-            fileCount: 0,
-            coverThumb: null,
+      document.getElementById("btn-save-folder").addEventListener("click", async () => {
+        const user = currentUser();
+        const title = document.getElementById("create-title").value.trim();
+        if (!user || !title) return;
+        const folder = {
+          id: uid("fld"),
+          userId: user.id,
+          title,
+          subject: document.getElementById("create-subject").value.trim(),
+          description: document.getElementById("create-desc").value.trim(),
+          fileCount: state.pendingFiles.length,
+          trashed: false,
+          createdAt: Date.now()
+        };
+        await tx("folders", "readwrite", (s) => s.put(folder));
+        for (const f of state.pendingFiles) {
+          await tx("files", "readwrite", (s) => s.put({
+            id: uid("fil"),
+            folderId: folder.id,
+            userId: user.id,
+            name: f.name,
+            mimeType: f.type || "application/octet-stream",
+            size: f.size || 0,
+            blob: f,
             createdAt: Date.now()
-          };
-          await saveFolderRecord(folder);
-          if (pendingCreateFiles.length) {
-            await storePickedFiles(folder.id, pendingCreateFiles, (i, total) => {
-              setBusy(`Saving file ${i} of ${total}…`);
-            });
-          }
-          setBusy(null);
-          showToast('Folder saved');
-          showScreen('portfolio');
-          await renderPortfolio();
-        } catch (err) {
-          setBusy(null);
-          showToast(err && err.message ? err.message : 'Could not save folder');
+          }));
         }
+        state.folders.unshift(folder);
+        state.pendingFiles = [];
+        showToast(t("folderSavedToast"));
+        renderPortfolio();
+        showScreen("screen-portfolio");
       });
 
-      detailBackBtn.addEventListener('click', async () => {
-        activeFolderId = null;
-        showScreen('portfolio');
-        await renderPortfolio();
+      document.getElementById("btn-detail-back").addEventListener("click", () => { renderPortfolio(); showScreen("screen-portfolio"); });
+      document.getElementById("btn-detail-edit").addEventListener("click", () => {
+        const f = state.folders.find((x) => x.id === state.currentFolderId && !x.trashed);
+        if (f) openEditFolderModal(f);
       });
-
-      detailAddFilesBtn.addEventListener('click', () => detailFileInput.click());
-      detailFileInput.addEventListener('change', async () => {
-        const files = Array.from(detailFileInput.files || []);
-        detailFileInput.value = '';
-        if (!files.length || !activeFolderId) return;
-        try {
-          setBusy(files.length > 1 ? `Adding 1 of ${files.length}…` : 'Adding file…');
-          const { added, failed } = await storePickedFiles(activeFolderId, files, (i, total) => {
-            if (total > 1) setBusy(`Adding file ${i} of ${total}…`);
-          });
-          setBusy(null);
-          await renderDetailFiles(activeFolderId);
-          if (failed > 0) {
-            showToast(`Added ${added} file(s); ${failed} failed`);
-          } else {
-            showToast(added === 1 ? '1 file added' : `${added} files added`);
-          }
-        } catch {
-          setBusy(null);
-          showToast('Could not add files');
+      document.getElementById("btn-detail-trash").addEventListener("click", () => {
+        const f = state.folders.find((x) => x.id === state.currentFolderId && !x.trashed);
+        if (!f) return;
+        openConfirmModal(t("moveToTrashTitle"), t("moveToTrashMessage"), t("moveToTrashConfirm"), async () => {
+          f.trashed = true;
+          f.trashedAt = Date.now();
+          await tx("folders", "readwrite", (s) => s.put(f));
+          showToast(t("movedToTrashToast"));
+          renderPortfolio();
+          showScreen("screen-portfolio");
+        }, true);
+      });
+      document.getElementById("btn-detail-add-files").addEventListener("click", () => {
+        document.getElementById("detail-file-input").click();
+      });
+      document.getElementById("detail-file-input").addEventListener("change", async (e) => {
+        const picked = Array.from(e.target.files || []);
+        e.target.value = "";
+        const f = state.folders.find((x) => x.id === state.currentFolderId && !x.trashed);
+        if (!f || !picked.length) return;
+        for (const file of picked) {
+          await tx("files", "readwrite", (s) => s.put({
+            id: uid("fil"),
+            folderId: f.id,
+            userId: f.userId,
+            name: file.name,
+            mimeType: file.type || "application/octet-stream",
+            size: file.size || 0,
+            blob: file,
+            createdAt: Date.now()
+          }));
         }
+        f.fileCount = (f.fileCount || 0) + picked.length;
+        await tx("folders", "readwrite", (s) => s.put(f));
+        showToast(t("filesAdded")(picked.length));
+        renderDetail();
       });
 
-      detailDeleteBtn.addEventListener('click', async () => {
-        if (!activeFolderId) return;
-        const folder = await getFolder(activeFolderId);
-        if (!folder) return;
-        openConfirm(
-          'Delete folder?',
-          `This will remove "${folder.title}" and all its files from your device.`,
-          'Delete',
-          async () => {
-            await deleteFolderAndFiles(folder.id);
-            activeFolderId = null;
-            showScreen('portfolio');
-            await renderPortfolio();
-            showToast('Folder deleted');
-          }
-        );
+      document.getElementById("modal-backdrop").addEventListener("click", (e) => {
+        if (e.target.id === "modal-backdrop") closeModal();
       });
 
-      confirmCancelBtn.addEventListener('click', closeConfirm);
-      confirmOkBtn.addEventListener('click', async () => {
-        const cb = confirmCallback;
-        closeConfirm();
-        if (cb) await cb();
-      });
-      confirmOverlay.addEventListener('click', e => {
-        if (e.target === confirmOverlay) closeConfirm();
-      });
-
-      viewerCloseBtn.addEventListener('click', closeViewer);
-      document.addEventListener('keydown', e => {
-        if (e.key === 'Escape') {
-          if (viewerOverlay.classList.contains('active')) closeViewer();
-          else if (confirmOverlay.classList.contains('active')) closeConfirm();
-        }
-      });
-
-      // Boot
       async function boot() {
-        try {
-          db = await openDatabase();
-          const profile = loadProfile();
-          if (profile) {
-            showScreen('portfolio');
-            await renderPortfolio();
-          } else {
-            showScreen('enter');
-          }
-        } catch (err) {
-          showScreen('enter');
-          showToast(err && err.message ? err.message : 'Storage unavailable');
+        applyLanguage();
+        db = await openDb();
+        const user = currentUser();
+        if (user) {
+          await loadFoldersForUser(user.id);
+          renderPortfolio();
+          showScreen("screen-portfolio");
+        } else {
+          renderStart();
+          showScreen("screen-start");
         }
       }
 
-      boot();
+      boot().catch(() => {
+        renderStart();
+        showScreen("screen-start");
+      });
     })();
   </script>
 </body>

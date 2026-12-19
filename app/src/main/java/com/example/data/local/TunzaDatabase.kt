@@ -8,11 +8,11 @@ import androidx.room.RoomDatabase
 
 @Database(
     entities = [
-        LearnerProfileEntity::class,
-        PortfolioProjectEntity::class,
-        PortfolioItemEntity::class
+        LocalStudentEntity::class,
+        LocalFolderEntity::class,
+        LocalFileEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class TunzaDatabase : RoomDatabase() {
@@ -28,7 +28,7 @@ abstract class TunzaDatabase : RoomDatabase() {
                     context.applicationContext,
                     TunzaDatabase::class.java,
                     "tunza_mradi_local.db"
-                ).build().also { instance = it }
+                ).fallbackToDestructiveMigration().build().also { instance = it }
             }
         }
     }
