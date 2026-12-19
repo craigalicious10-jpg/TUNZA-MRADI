@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<!-- © 2026 Craig. All rights reserved. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="Tunza Mradi: your school projects, kept safe on your device." />
+  <title>Tunza Mradi</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='24' fill='%23000000'/%3E%3Cpath d='M20 34c16-4 32-2 44 8 12-10 28-12 44-8v58c-16-4-32-2-44 8-12-10-28-12-44-8V34z' fill='%23ffffff'/%3E%3Cpath d='M64 42v58' stroke='%23000000' stroke-width='5'/%3E%3Cpath d='M95 24l10 10-42 42-15 5 5-15L95 24z' fill='%23ffffff' stroke='%23000000' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #101010;
+      --surface-elevated: #171717;
+      --border: #282828;
+      --border-focus: #ffffff;
+      --text: #ffffff;
+      --text-muted: #a0a0a0;
+      --text-subtle: #6e6e6e;
+      --btn-disabled-bg: #1f1f1f;
+      --btn-disabled-fg: #666666;
+      --danger: #ff5c5c;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --max-w: 640px;
+      --font-display: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      line-height: 1.45;
+      color-scheme: dark;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: var(--max-w);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      position: relative;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      min-height: 100dvh;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* Screen 1: Enter */
+    .enter-screen {
+      justify-content: center;
+      align-items: center;
+      padding: max(32px, env(safe-area-inset-top)) 28px max(32px, env(safe-area-inset-bottom));
+    }
+
+    .enter-inner {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .logo-lg {
+      width: 148px;
+      height: 148px;
+      display: block;
+    }
+
+    .logo-sm {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 16px 0 6px;
+      text-align: center;
+    }
+
+    .brand-subtitle {
+      font-size: 16px;
+      color: var(--text-muted);
+      margin: 0 0 42px;
+      text-align: center;
+    }
+
+    .field-group {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding-left: 2px;
+    }
+
+    .text-input, .text-area {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text);
+      font-size: 16px;
+      padding: 15px 16px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .text-input::placeholder, .text-area::placeholder {
+      color: var(--text-subtle);
+    }
+
+    .text-input:focus, .text-area:focus {
+      border-color: var(--border-focus);
+    }
+
+    .text-area {
+      min-height: 112px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .consent-card {
+      width: 100%;
+      margin-top: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      min-height: 56px;
+      transition: border-color 0.15s ease;
+      user-select: none;
+    }
+
+    .consent-card.checked {
+      border-color: var(--text);
+    }
+
+    .consent-card input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
+      border-radius: 6px;
+      border: 2px solid var(--text-muted);
+      background: transparent;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      margin: 0;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .consent-card input[type="checkbox"]:checked {
+      background: var(--text);
+      border-color: var(--text);
+    }
+
+    .consent-card input[type="checkbox"]:checked::after {
+      content: "";
+      width: 6px;
+      height: 11px;
+      border: solid #000000;
+      border-width: 0 2.5px 2.5px 0;
+      transform: rotate(45deg) translate(-1px, -1px);
+    }
+
+    .consent-text {
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%;
+      min-height: 56px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--text);
+      color: var(--bg);
+      font-size: 16px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.08s ease;
+      padding: 0 20px;
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.985);
+      opacity: 0.9;
+    }
+
+    .btn-primary:disabled {
+      background: var(--btn-disabled-bg);
+      color: var(--btn-disabled-fg);
+      cursor: not-allowed;
+    }
+
+    .btn-outline {
+      width: 100%;
+      min-height: 54px;
+      border: 1px solid var(--text);
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+      padding: 0 18px;
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-elevated);
+    }
+
+    .btn-danger {
+      min-height: 48px;
+      padding: 0 20px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--danger);
+      color: #000000;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .btn-ghost {
+      min-height: 48px;
+      padding: 0 16px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .icon-btn {
+      width: 48px;
+      height: 48px;
+      min-width: 48px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-elevated);
+    }
+
+    .icon-btn.danger {
+      color: var(--danger);
+    }
+
+    /* Headers */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: max(12px, env(safe-area-inset-top)) 20px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .topbar.compact {
+      padding: max(8px, env(safe-area-inset-top)) 8px 8px;
+      justify-content: flex-start;
+      gap: 4px;
+    }
+
+    .topbar.spread {
+      padding: max(8px, env(safe-area-inset-top)) 8px 8px;
+    }
+
+    .topbar-title {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.015em;
+    }
+
+    .topbar-title-sm {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .topbar-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .scroll-body {
+      flex: 1;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .scroll-body.form-body {
+      gap: 18px;
+    }
+
+    .bottom-bar {
+      position: sticky;
+      bottom: 0;
+      background: var(--bg);
+      padding: 14px 20px max(16px, env(safe-area-inset-bottom));
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      z-index: 10;
+    }
+
+    /* Portfolio cards */
+    .empty-state {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 28px;
+      gap: 12px;
+    }
+
+    .empty-state h2 {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .empty-state p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin: 0;
+      max-width: 300px;
+    }
+
+    .folder-card {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .folder-card:hover {
+      background: var(--surface-elevated);
+      border-color: #3a3a3a;
+    }
+
+    .thumb-box {
+      width: 56px;
+      height: 56px;
+      min-width: 56px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-elevated);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    .thumb-box.sm {
+      width: 52px;
+      height: 52px;
+      min-width: 52px;
+    }
+
+    .thumb-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .thumb-play {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.78);
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+    }
+
+    .card-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-subject {
+      font-size: 14px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-date {
+      font-size: 12px;
+      color: var(--text-subtle);
+    }
+
+    /* File rows */
+    .file-row {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 4px 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .file-row.clickable {
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .file-row.clickable:hover {
+      background: var(--surface-elevated);
+    }
+
+    .file-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .file-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .helper-text {
+      font-size: 12px;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      width: 100%;
+      margin: 4px 0;
+    }
+
+    .detail-title {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.015em;
+    }
+
+    .detail-subline {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .detail-desc {
+      font-size: 16px;
+      color: var(--text);
+      margin: 12px 0 0;
+      white-space: pre-wrap;
+      line-height: 1.55;
+    }
+
+    .section-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .empty-files-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Modals / Overlays */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .overlay.active {
+      display: flex;
+    }
+
+    .dialog-box {
+      width: 100%;
+      max-width: 380px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .dialog-box h3 {
+      font-family: var(--font-display);
+      font-size: 20px;
+      margin: 0;
+    }
+
+    .dialog-box p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .viewer-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      z-index: 120;
+      display: none;
+      flex-direction: column;
+    }
+
+    .viewer-overlay.active {
+      display: flex;
+    }
+
+    .viewer-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: max(8px, env(safe-area-inset-top)) 8px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .viewer-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow: auto;
+      padding-bottom: max(16px, env(safe-area-inset-bottom));
+    }
+
+    .viewer-stage img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    .viewer-stage video {
+      width: 100%;
+      max-height: 100%;
+      border-radius: 8px;
+      background: #000;
+    }
+
+    .viewer-stage iframe {
+      width: 100%;
+      height: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #111;
+    }
+
+    .viewer-text {
+      width: 100%;
+      max-width: 640px;
+      height: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin: 0;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    .busy-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 15px;
+    }
+
+    .spinner {
+      width: 22px;
+      height: 22px;
+      border: 2.5px solid #333;
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(92px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(12px);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 150;
+      max-width: calc(100% - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <!-- Screen 1: Enter -->
+    <section id="screen-enter" class="screen enter-screen" aria-label="Enter Tunza Mradi">
+      <div class="enter-inner">
+        <svg class="logo-lg" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="White open book with a pen logo">
+          <!-- Open book outer frame -->
+          <path d="M22 44C42 38 62 40 78 52V120C62 108 42 106 22 112V44Z" fill="#FFFFFF"/>
+          <path d="M138 44C118 38 98 40 82 52V120C98 108 118 106 138 112V44Z" fill="#FFFFFF"/>
+          <!-- Outer spine wings -->
+          <path d="M14 48H20V116H71C74 121 86 121 89 116H140V48H146V122H92C87 128 73 128 68 122H14V48Z" fill="#FFFFFF"/>
+          <!-- Center gutter -->
+          <rect x="78" y="48" width="4" height="70" fill="#000000"/>
+          <!-- Diagonal fountain pen cutting cleanly across right page -->
+          <g transform="translate(0,0)">
+            <path d="M118 28L130 40L81 89L59 99L69 77L118 28Z" fill="#FFFFFF" stroke="#000000" stroke-width="5.5" stroke-linejoin="round"/>
+            <line x1="99" y1="47" x2="111" y2="59" stroke="#000000" stroke-width="4"/>
+            <line x1="69" y1="77" x2="81" y2="89" stroke="#000000" stroke-width="4"/>
+            <circle cx="71" cy="87" r="3" fill="#000000"/>
+            <line x1="59" y1="99" x2="70" y2="88" stroke="#000000" stroke-width="2.5"/>
+          </g>
+        </svg>
+
+        <h1 class="brand-title">Tunza Mradi</h1>
+        <p class="brand-subtitle">Your school projects, kept safe</p>
+
+        <div class="field-group">
+          <label class="field-label" for="enter-name">Your name</label>
+          <input id="enter-name" class="text-input" type="text" placeholder="Your name" autocomplete="name" maxlength="80" />
+        </div>
+
+        <label class="consent-card" id="consent-card" for="enter-consent">
+          <input id="enter-consent" type="checkbox" />
+          <span class="consent-text">My parent or guardian has said it is okay for me to use this app</span>
+        </label>
+
+        <button id="enter-btn" class="btn-primary" type="button" style="margin-top: 28px;" disabled>
+          Enter
+        </button>
+      </div>
+    </section>
+
+    <!-- Screen 2: My Portfolio -->
+    <section id="screen-portfolio" class="screen" aria-label="My Portfolio">
+      <header class="topbar">
+        <div style="min-width: 0; flex: 1;">
+          <h1 class="topbar-title">My Portfolio</h1>
+          <div id="portfolio-subtitle" class="topbar-sub">Saved on your device</div>
+        </div>
+        <svg class="logo-sm" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M22 44C42 38 62 40 78 52V120C62 108 42 106 22 112V44Z" fill="#FFFFFF"/>
+          <path d="M138 44C118 38 98 40 82 52V120C98 108 118 106 138 112V44Z" fill="#FFFFFF"/>
+          <path d="M14 48H20V116H71C74 121 86 121 89 116H140V48H146V122H92C87 128 73 128 68 122H14V48Z" fill="#FFFFFF"/>
+          <rect x="78" y="48" width="4" height="70" fill="#000000"/>
+          <path d="M118 28L130 40L81 89L59 99L69 77L118 28Z" fill="#FFFFFF" stroke="#000000" stroke-width="5.5" stroke-linejoin="round"/>
+          <line x1="99" y1="47" x2="111" y2="59" stroke="#000000" stroke-width="4"/>
+          <line x1="69" y1="77" x2="81" y2="89" stroke="#000000" stroke-width="4"/>
+        </svg>
+      </header>
+
+      <div id="portfolio-list" class="scroll-body"></div>
+
+      <div class="bottom-bar">
+        <button id="open-create-btn" class="btn-primary" type="button">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Create Folder
+        </button>
+      </div>
+    </section>
+
+    <!-- Screen 3: Create Folder -->
+    <section id="screen-create" class="screen" aria-label="Create Folder">
+      <header class="topbar compact">
+        <button id="create-back-btn" class="icon-btn" type="button" aria-label="Back to portfolio">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </button>
+        <h1 class="topbar-title-sm">Create Folder</h1>
+      </header>
+
+      <div class="scroll-body form-body">
+        <div class="field-group">
+          <label class="field-label" for="folder-title">Project title</label>
+          <input id="folder-title" class="text-input" type="text" placeholder="e.g. Solar Water Heater" maxlength="120" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="folder-subject">Subject</label>
+          <input id="folder-subject" class="text-input" type="text" placeholder="e.g. Maths or Integrated Science" maxlength="80" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="folder-description">Short description</label>
+          <textarea id="folder-description" class="text-area" placeholder="What did you do in this project?" maxlength="1000"></textarea>
+        </div>
+
+        <input id="create-file-input" class="sr-only" type="file" multiple accept="image/*,video/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.csv,.md,*/*" />
+        <button id="create-add-files-btn" class="btn-outline" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+          <span id="create-add-files-label">Add files</span>
+        </button>
+
+        <div id="create-files-preview" style="display: flex; flex-direction: column; gap: 10px;"></div>
+        <p id="create-files-hint" class="helper-text">Pick videos, pictures, or documents from your device.</p>
+      </div>
+
+      <div class="bottom-bar">
+        <button id="save-folder-btn" class="btn-primary" type="button" disabled>
+          Save Folder
+        </button>
+      </div>
+    </section>
+
+    <!-- Screen 4: Folder Detail -->
+    <section id="screen-detail" class="screen" aria-label="Folder Details">
+      <header class="topbar spread">
+        <button id="detail-back-btn" class="icon-btn" type="button" aria-label="Back to portfolio">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </button>
+        <button id="detail-delete-btn" class="icon-btn danger" type="button" aria-label="Delete folder">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14z"/></svg>
+        </button>
+      </header>
+
+      <div class="scroll-body">
+        <div>
+          <h1 id="detail-title" class="detail-title"></h1>
+          <div id="detail-subline" class="detail-subline"></div>
+          <p id="detail-description" class="detail-desc"></p>
+        </div>
+
+        <div class="divider"></div>
+
+        <p id="detail-files-count" class="section-label">Files</p>
+        <div id="detail-files-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
+      </div>
+
+      <div class="bottom-bar">
+        <input id="detail-file-input" class="sr-only" type="file" multiple accept="image/*,video/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.csv,.md,*/*" />
+        <button id="detail-add-files-btn" class="btn-primary" type="button">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Add files
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Confirm Dialog -->
+  <div id="confirm-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="dialog-box">
+      <h3 id="confirm-title">Delete?</h3>
+      <p id="confirm-message"></p>
+      <div class="dialog-actions">
+        <button id="confirm-cancel-btn" class="btn-ghost" type="button">Cancel</button>
+        <button id="confirm-ok-btn" class="btn-danger" type="button">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Busy Overlay -->
+  <div id="busy-overlay" class="overlay" aria-live="polite">
+    <div class="busy-pill">
+      <div class="spinner"></div>
+      <span id="busy-message">Saving…</span>
+    </div>
+  </div>
+
+  <!-- Media Viewer -->
+  <div id="viewer-overlay" class="viewer-overlay" role="dialog" aria-modal="true" aria-label="File viewer">
+    <header class="viewer-header">
+      <button id="viewer-close-btn" class="icon-btn" type="button" aria-label="Close viewer">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+      <div style="flex: 1; min-width: 0;">
+        <div id="viewer-filename" class="card-title"></div>
+        <div id="viewer-meta" class="card-date"></div>
+      </div>
+      <a id="viewer-download-btn" class="icon-btn" download aria-label="Download file">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+      </a>
+    </header>
+    <div id="viewer-stage" class="viewer-stage"></div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const PROFILE_KEY = 'tunza_mradi_profile_v1';
+      const DB_NAME = 'tunza_mradi_web_db';
+      const DB_VERSION = 1;
+      const STORE_FOLDERS = 'folders';
+      const STORE_FILES = 'files';
+
+      let db = null;
+      let activeFolderId = null;
+      let pendingCreateFiles = [];
+      let activeBlobUrls = [];
+      let viewerBlobUrl = null;
+      let toastTimer = null;
+      let confirmCallback = null;
+
+      // Elements
+      const screens = {
+        enter: document.getElementById('screen-enter'),
+        portfolio: document.getElementById('screen-portfolio'),
+        create: document.getElementById('screen-create'),
+        detail: document.getElementById('screen-detail')
+      };
+
+      const enterNameInput = document.getElementById('enter-name');
+      const enterConsentCheckbox = document.getElementById('enter-consent');
+      const consentCard = document.getElementById('consent-card');
+      const enterBtn = document.getElementById('enter-btn');
+
+      const portfolioSubtitle = document.getElementById('portfolio-subtitle');
+      const portfolioList = document.getElementById('portfolio-list');
+      const openCreateBtn = document.getElementById('open-create-btn');
+
+      const createBackBtn = document.getElementById('create-back-btn');
+      const folderTitleInput = document.getElementById('folder-title');
+      const folderSubjectInput = document.getElementById('folder-subject');
+      const folderDescriptionInput = document.getElementById('folder-description');
+      const createFileInput = document.getElementById('create-file-input');
+      const createAddFilesBtn = document.getElementById('create-add-files-btn');
+      const createAddFilesLabel = document.getElementById('create-add-files-label');
+      const createFilesPreview = document.getElementById('create-files-preview');
+      const createFilesHint = document.getElementById('create-files-hint');
+      const saveFolderBtn = document.getElementById('save-folder-btn');
+
+      const detailBackBtn = document.getElementById('detail-back-btn');
+      const detailDeleteBtn = document.getElementById('detail-delete-btn');
+      const detailTitle = document.getElementById('detail-title');
+      const detailSubline = document.getElementById('detail-subline');
+      const detailDescription = document.getElementById('detail-description');
+      const detailFilesCount = document.getElementById('detail-files-count');
+      const detailFilesList = document.getElementById('detail-files-list');
+      const detailFileInput = document.getElementById('detail-file-input');
+      const detailAddFilesBtn = document.getElementById('detail-add-files-btn');
+
+      const confirmOverlay = document.getElementById('confirm-overlay');
+      const confirmTitle = document.getElementById('confirm-title');
+      const confirmMessage = document.getElementById('confirm-message');
+      const confirmCancelBtn = document.getElementById('confirm-cancel-btn');
+      const confirmOkBtn = document.getElementById('confirm-ok-btn');
+
+      const busyOverlay = document.getElementById('busy-overlay');
+      const busyMessage = document.getElementById('busy-message');
+
+      const viewerOverlay = document.getElementById('viewer-overlay');
+      const viewerCloseBtn = document.getElementById('viewer-close-btn');
+      const viewerFilename = document.getElementById('viewer-filename');
+      const viewerMeta = document.getElementById('viewer-meta');
+      const viewerDownloadBtn = document.getElementById('viewer-download-btn');
+      const viewerStage = document.getElementById('viewer-stage');
+
+      const toastEl = document.getElementById('toast');
+
+      function showScreen(name) {
+        revokeListBlobs();
+        Object.entries(screens).forEach(([key, el]) => {
+          el.classList.toggle('active', key === name);
+        });
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+
+      function revokeListBlobs() {
+        while (activeBlobUrls.length) {
+          URL.revokeObjectURL(activeBlobUrls.pop());
+        }
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+      }
+
+      function setBusy(msg) {
+        if (msg) {
+          busyMessage.textContent = msg;
+          busyOverlay.classList.add('active');
+        } else {
+          busyOverlay.classList.remove('active');
+        }
+      }
+
+      function openConfirm(title, message, okLabel, onConfirm) {
+        confirmTitle.textContent = title;
+        confirmMessage.textContent = message;
+        confirmOkBtn.textContent = okLabel;
+        confirmCallback = onConfirm;
+        confirmOverlay.classList.add('active');
+      }
+
+      function closeConfirm() {
+        confirmOverlay.classList.remove('active');
+        confirmCallback = null;
+      }
+
+      function formatDate(ms) {
+        return new Date(ms).toLocaleDateString(undefined, {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric'
+        });
+      }
+
+      function formatSize(bytes) {
+        if (!bytes || bytes <= 0) return 'Saved';
+        const kb = bytes / 1024;
+        if (kb < 1024) return `${Math.max(1, Math.round(kb))} KB`;
+        return `${(kb / 1024).toFixed(1)} MB`;
+      }
+
+      function detectKind(file) {
+        const mime = (file.type || '').toLowerCase();
+        const name = (file.name || '').toLowerCase();
+        if (mime.startsWith('image/') || /\.(jpg|jpeg|png|webp|gif|heic|svg)$/.test(name)) return 'photo';
+        if (mime.startsWith('video/') || /\.(mp4|mov|webm|mkv|3gp|avi)$/.test(name)) return 'video';
+        return 'document';
+      }
+
+      function kindLabel(kind) {
+        if (kind === 'photo') return 'Picture';
+        if (kind === 'video') return 'Video';
+        return 'Document';
+      }
+
+      function makeId(prefix) {
+        return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+      }
+
+      function createSvgIcon(kind) {
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('width', '24');
+        svg.setAttribute('height', '24');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        const path = document.createElementNS(ns, 'path');
+        if (kind === 'photo') {
+          path.setAttribute('d', 'M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zM8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm12.5 5l-5-5L5 21');
+        } else if (kind === 'video') {
+          path.setAttribute('d', 'M23 7l-7 5 7 5V7zM14 5H3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z');
+        } else if (kind === 'folder') {
+          path.setAttribute('d', 'M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z');
+        } else if (kind === 'trash') {
+          path.setAttribute('d', 'M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14z');
+        } else if (kind === 'close') {
+          path.setAttribute('d', 'M18 6L6 18M6 6l12 12');
+        } else {
+          path.setAttribute('d', 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8M10 9H8');
+        }
+        svg.appendChild(path);
+        return svg;
+      }
+
+      // IndexedDB helpers
+      function openDatabase() {
+        return new Promise((resolve, reject) => {
+          if (!window.indexedDB) {
+            reject(new Error('Your browser does not support offline file storage.'));
+            return;
+          }
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = () => {
+            const database = req.result;
+            if (!database.objectStoreNames.contains(STORE_FOLDERS)) {
+              database.createObjectStore(STORE_FOLDERS, { keyPath: 'id' });
+            }
+            if (!database.objectStoreNames.contains(STORE_FILES)) {
+              const fileStore = database.createObjectStore(STORE_FILES, { keyPath: 'id' });
+              fileStore.createIndex('folderId', 'folderId', { unique: false });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error || new Error('Failed to open storage'));
+        });
+      }
+
+      function txPromise(storeNames, mode, fn) {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(storeNames, mode);
+          let result;
+          try {
+            result = fn(tx);
+          } catch (err) {
+            reject(err);
+            return;
+          }
+          tx.oncomplete = () => resolve(result && 'result' in result ? result.result : result);
+          tx.onerror = () => reject(tx.error || new Error('Storage error'));
+          tx.onabort = () => reject(tx.error || new Error('Storage error'));
+        });
+      }
+
+      async function getAllFolders() {
+        const list = await txPromise(STORE_FOLDERS, 'readonly', tx =>
+          tx.objectStore(STORE_FOLDERS).getAll()
+        );
+        return (list || []).sort((a, b) => b.createdAt - a.createdAt);
+      }
+
+      async function getFolder(id) {
+        return txPromise(STORE_FOLDERS, 'readonly', tx =>
+          tx.objectStore(STORE_FOLDERS).get(id)
+        );
+      }
+
+      async function getFilesForFolder(folderId) {
+        const list = await txPromise(STORE_FILES, 'readonly', tx =>
+          tx.objectStore(STORE_FILES).index('folderId').getAll(folderId)
+        );
+        return (list || []).sort((a, b) => b.createdAt - a.createdAt);
+      }
+
+      async function saveFolderRecord(folder) {
+        await txPromise(STORE_FOLDERS, 'readwrite', tx =>
+          tx.objectStore(STORE_FOLDERS).put(folder)
+        );
+      }
+
+      async function saveFileRecord(fileRecord) {
+        await txPromise(STORE_FILES, 'readwrite', tx =>
+          tx.objectStore(STORE_FILES).put(fileRecord)
+        );
+      }
+
+      async function deleteFileRecord(folderId, fileId) {
+        await txPromise(STORE_FILES, 'readwrite', tx =>
+          tx.objectStore(STORE_FILES).delete(fileId)
+        );
+        await refreshFolderMeta(folderId);
+      }
+
+      async function deleteFolderAndFiles(folderId) {
+        const files = await getFilesForFolder(folderId);
+        await txPromise([STORE_FOLDERS, STORE_FILES], 'readwrite', tx => {
+          const fileStore = tx.objectStore(STORE_FILES);
+          files.forEach(f => fileStore.delete(f.id));
+          tx.objectStore(STORE_FOLDERS).delete(folderId);
+        });
+      }
+
+      async function refreshFolderMeta(folderId) {
+        const folder = await getFolder(folderId);
+        if (!folder) return;
+        const files = await getFilesForFolder(folderId);
+        const firstThumb = files.find(f => Boolean(f.thumbDataUrl));
+        folder.fileCount = files.length;
+        folder.coverThumb = firstThumb ? firstThumb.thumbDataUrl : null;
+        await saveFolderRecord(folder);
+      }
+
+      function generatePhotoThumb(file) {
+        return new Promise(resolve => {
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const maxSide = 240;
+              const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+              const w = Math.max(1, Math.round(img.width * scale));
+              const h = Math.max(1, Math.round(img.height * scale));
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL('image/jpeg', 0.72));
+            } catch {
+              resolve(null);
+            } finally {
+              URL.revokeObjectURL(url);
+            }
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(url);
+            resolve(null);
+          };
+          img.src = url;
+        });
+      }
+
+      async function storePickedFiles(folderId, files, onProgress) {
+        let added = 0;
+        let failed = 0;
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          if (onProgress) onProgress(i + 1, files.length);
+          try {
+            const kind = detectKind(file);
+            let thumbDataUrl = null;
+            if (kind === 'photo') {
+              thumbDataUrl = await generatePhotoThumb(file);
+            }
+            const record = {
+              id: makeId('file'),
+              folderId,
+              name: file.name || 'Untitled file',
+              mimeType: file.type || 'application/octet-stream',
+              kind,
+              size: file.size || 0,
+              blob: file,
+              thumbDataUrl,
+              createdAt: Date.now()
+            };
+            await saveFileRecord(record);
+            added++;
+          } catch {
+            failed++;
+          }
+        }
+        await refreshFolderMeta(folderId);
+        return { added, failed };
+      }
+
+      // Profile
+      function loadProfile() {
+        try {
+          const raw = localStorage.getItem(PROFILE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.name === 'string' && parsed.name.trim() && parsed.consent === true) {
+            return parsed;
+          }
+          return null;
+        } catch {
+          return null;
+        }
+      }
+
+      function saveProfile(name) {
+        const profile = { name: name.trim(), consent: true, createdAt: Date.now() };
+        localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+        return profile;
+      }
+
+      // Rendering
+      function updateEnterButton() {
+        const hasName = enterNameInput.value.trim().length > 0;
+        const checked = enterConsentCheckbox.checked;
+        consentCard.classList.toggle('checked', checked);
+        enterBtn.disabled = !(hasName && checked);
+      }
+
+      async function renderPortfolio() {
+        const profile = loadProfile();
+        portfolioSubtitle.textContent = profile
+          ? `${profile.name} · Saved on your device`
+          : 'Saved on your device';
+
+        const folders = await getAllFolders();
+        portfolioList.textContent = '';
+
+        if (folders.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          const icon = createSvgIcon('folder');
+          icon.setAttribute('width', '52');
+          icon.setAttribute('height', '52');
+          icon.style.color = '#a0a0a0';
+          const h2 = document.createElement('h2');
+          h2.textContent = 'No folders yet';
+          const p = document.createElement('p');
+          p.textContent = 'Tap Create Folder below to save your first school project.';
+          empty.append(icon, h2, p);
+          portfolioList.appendChild(empty);
+          return;
+        }
+
+        folders.forEach(folder => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'folder-card';
+
+          const thumb = document.createElement('div');
+          thumb.className = 'thumb-box';
+          if (folder.coverThumb) {
+            const img = document.createElement('img');
+            img.src = folder.coverThumb;
+            img.alt = '';
+            thumb.appendChild(img);
+          } else {
+            const icon = createSvgIcon('folder');
+            icon.style.color = '#ffffff';
+            thumb.appendChild(icon);
+          }
+
+          const meta = document.createElement('div');
+          meta.className = 'card-meta';
+
+          const title = document.createElement('div');
+          title.className = 'card-title';
+          title.textContent = folder.title;
+
+          const subject = document.createElement('div');
+          subject.className = 'card-subject';
+          subject.textContent = folder.subject || 'General';
+
+          const dateRow = document.createElement('div');
+          dateRow.className = 'card-date';
+          const count = folder.fileCount || 0;
+          dateRow.textContent = count > 0
+            ? `${formatDate(folder.createdAt)} · ${count === 1 ? '1 file' : count + ' files'}`
+            : formatDate(folder.createdAt);
+
+          meta.append(title, subject, dateRow);
+          card.append(thumb, meta);
+          card.addEventListener('click', () => openFolderDetail(folder.id));
+          portfolioList.appendChild(card);
+        });
+      }
+
+      function renderCreateFiles() {
+        createFilesPreview.textContent = '';
+        createAddFilesLabel.textContent = pendingCreateFiles.length ? 'Add more files' : 'Add files';
+        createFilesHint.style.display = pendingCreateFiles.length ? 'none' : 'block';
+
+        pendingCreateFiles.forEach((file, idx) => {
+          const kind = detectKind(file);
+          const row = document.createElement('div');
+          row.className = 'file-row';
+
+          const iconWrap = document.createElement('div');
+          iconWrap.className = 'thumb-box sm';
+          const icon = createSvgIcon(kind);
+          icon.style.color = '#ffffff';
+          iconWrap.appendChild(icon);
+
+          const info = document.createElement('div');
+          info.className = 'file-info';
+          const name = document.createElement('div');
+          name.className = 'file-name';
+          name.textContent = file.name;
+          const sub = document.createElement('div');
+          sub.className = 'file-sub';
+          sub.textContent = `${kindLabel(kind)} · ${formatSize(file.size)}`;
+          info.append(name, sub);
+
+          const removeBtn = document.createElement('button');
+          removeBtn.type = 'button';
+          removeBtn.className = 'icon-btn';
+          removeBtn.setAttribute('aria-label', `Remove ${file.name}`);
+          removeBtn.appendChild(createSvgIcon('close'));
+          removeBtn.addEventListener('click', () => {
+            pendingCreateFiles.splice(idx, 1);
+            renderCreateFiles();
+          });
+
+          row.append(iconWrap, info, removeBtn);
+          createFilesPreview.appendChild(row);
+        });
+      }
+
+      async function openFolderDetail(folderId) {
+        activeFolderId = folderId;
+        const folder = await getFolder(folderId);
+        if (!folder) {
+          showScreen('portfolio');
+          await renderPortfolio();
+          return;
+        }
+        detailTitle.textContent = folder.title;
+        detailSubline.textContent = `${folder.subject || 'General'} · ${formatDate(folder.createdAt)}`;
+        detailDescription.textContent = folder.description || '';
+        detailDescription.style.display = folder.description ? 'block' : 'none';
+
+        await renderDetailFiles(folderId);
+        showScreen('detail');
+      }
+
+      async function renderDetailFiles(folderId) {
+        revokeListBlobs();
+        const files = await getFilesForFolder(folderId);
+        detailFilesCount.textContent =
+          files.length === 0 ? 'Files' : files.length === 1 ? '1 file' : `${files.length} files`;
+        detailFilesList.textContent = '';
+
+        if (files.length === 0) {
+          const box = document.createElement('div');
+          box.className = 'empty-files-box';
+          box.appendChild(createSvgIcon('document'));
+          const span = document.createElement('span');
+          span.textContent = 'No files in this folder yet. Tap Add files below.';
+          box.appendChild(span);
+          detailFilesList.appendChild(box);
+          return;
+        }
+
+        files.forEach(file => {
+          const row = document.createElement('div');
+          row.className = 'file-row clickable';
+
+          const thumb = document.createElement('div');
+          thumb.className = 'thumb-box sm';
+          if (file.thumbDataUrl) {
+            const img = document.createElement('img');
+            img.src = file.thumbDataUrl;
+            img.alt = '';
+            thumb.appendChild(img);
+          } else {
+            const icon = createSvgIcon(file.kind);
+            icon.style.color = '#ffffff';
+            thumb.appendChild(icon);
+          }
+          if (file.kind === 'video') {
+            const play = document.createElement('div');
+            play.className = 'thumb-play';
+            play.textContent = '▶';
+            play.style.fontSize = '11px';
+            thumb.appendChild(play);
+          }
+
+          const info = document.createElement('div');
+          info.className = 'file-info';
+          const name = document.createElement('div');
+          name.className = 'file-name';
+          name.textContent = file.name;
+          const sub = document.createElement('div');
+          sub.className = 'file-sub';
+          sub.textContent = `${kindLabel(file.kind)} · ${formatSize(file.size)}`;
+          info.append(name, sub);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'icon-btn';
+          delBtn.setAttribute('aria-label', `Remove ${file.name}`);
+          delBtn.appendChild(createSvgIcon('trash'));
+          delBtn.addEventListener('click', e => {
+            e.stopPropagation();
+            openConfirm(
+              'Remove file?',
+              `Remove "${file.name}" from this folder?`,
+              'Remove',
+              async () => {
+                await deleteFileRecord(folderId, file.id);
+                await renderDetailFiles(folderId);
+                showToast('File removed');
+              }
+            );
+          });
+
+          row.addEventListener('click', () => openViewer(file));
+          row.append(thumb, info, delBtn);
+          detailFilesList.appendChild(row);
+        });
+      }
+
+      async function openViewer(file) {
+        if (viewerBlobUrl) {
+          URL.revokeObjectURL(viewerBlobUrl);
+          viewerBlobUrl = null;
+        }
+        viewerStage.textContent = '';
+        viewerFilename.textContent = file.name;
+        viewerMeta.textContent = `${kindLabel(file.kind)} · ${formatSize(file.size)}`;
+
+        const blobUrl = URL.createObjectURL(file.blob);
+        viewerBlobUrl = blobUrl;
+        viewerDownloadBtn.href = blobUrl;
+        viewerDownloadBtn.download = file.name;
+
+        const lower = (file.name || '').toLowerCase();
+        const isText = (file.mimeType || '').startsWith('text/') || /\.(txt|md|csv)$/.test(lower);
+        const isPdf = file.mimeType === 'application/pdf' || lower.endsWith('.pdf');
+
+        if (file.kind === 'photo') {
+          const img = document.createElement('img');
+          img.src = blobUrl;
+          img.alt = file.name;
+          viewerStage.appendChild(img);
+        } else if (file.kind === 'video') {
+          const video = document.createElement('video');
+          video.src = blobUrl;
+          video.controls = true;
+          video.playsInline = true;
+          video.autoplay = true;
+          viewerStage.appendChild(video);
+        } else if (isText) {
+          const pre = document.createElement('pre');
+          pre.className = 'viewer-text';
+          pre.textContent = await file.blob.text();
+          viewerStage.appendChild(pre);
+        } else if (isPdf) {
+          const frame = document.createElement('iframe');
+          frame.src = blobUrl;
+          frame.title = file.name;
+          viewerStage.appendChild(frame);
+        } else {
+          const wrap = document.createElement('div');
+          wrap.className = 'empty-state';
+          const icon = createSvgIcon(file.kind);
+          icon.setAttribute('width', '64');
+          icon.setAttribute('height', '64');
+          const title = document.createElement('h2');
+          title.textContent = file.name;
+          const btn = document.createElement('a');
+          btn.className = 'btn-outline';
+          btn.style.maxWidth = '240px';
+          btn.style.textDecoration = 'none';
+          btn.href = blobUrl;
+          btn.download = file.name;
+          btn.textContent = 'Download file';
+          wrap.append(icon, title, btn);
+          viewerStage.appendChild(wrap);
+        }
+
+        viewerOverlay.classList.add('active');
+      }
+
+      function closeViewer() {
+        viewerOverlay.classList.remove('active');
+        viewerStage.textContent = '';
+        if (viewerBlobUrl) {
+          URL.revokeObjectURL(viewerBlobUrl);
+          viewerBlobUrl = null;
+        }
+      }
+
+      // Wire events
+      enterNameInput.addEventListener('input', updateEnterButton);
+      enterConsentCheckbox.addEventListener('change', updateEnterButton);
+      enterNameInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !enterBtn.disabled) enterBtn.click();
+      });
+
+      enterBtn.addEventListener('click', async () => {
+        const cleanName = enterNameInput.value.trim();
+        if (!cleanName || !enterConsentCheckbox.checked) return;
+        saveProfile(cleanName);
+        showScreen('portfolio');
+        await renderPortfolio();
+      });
+
+      openCreateBtn.addEventListener('click', () => {
+        folderTitleInput.value = '';
+        folderSubjectInput.value = '';
+        folderDescriptionInput.value = '';
+        pendingCreateFiles = [];
+        saveFolderBtn.disabled = true;
+        renderCreateFiles();
+        showScreen('create');
+      });
+
+      createBackBtn.addEventListener('click', async () => {
+        showScreen('portfolio');
+        await renderPortfolio();
+      });
+
+      folderTitleInput.addEventListener('input', () => {
+        saveFolderBtn.disabled = folderTitleInput.value.trim().length === 0;
+      });
+
+      createAddFilesBtn.addEventListener('click', () => createFileInput.click());
+      createFileInput.addEventListener('change', () => {
+        Array.from(createFileInput.files || []).forEach(f => pendingCreateFiles.push(f));
+        createFileInput.value = '';
+        renderCreateFiles();
+      });
+
+      saveFolderBtn.addEventListener('click', async () => {
+        const title = folderTitleInput.value.trim();
+        if (!title) return;
+        try {
+          setBusy(pendingCreateFiles.length ? 'Saving folder and files…' : 'Saving folder…');
+          const folder = {
+            id: makeId('folder'),
+            title,
+            subject: folderSubjectInput.value.trim(),
+            description: folderDescriptionInput.value.trim(),
+            fileCount: 0,
+            coverThumb: null,
+            createdAt: Date.now()
+          };
+          await saveFolderRecord(folder);
+          if (pendingCreateFiles.length) {
+            await storePickedFiles(folder.id, pendingCreateFiles, (i, total) => {
+              setBusy(`Saving file ${i} of ${total}…`);
+            });
+          }
+          setBusy(null);
+          showToast('Folder saved');
+          showScreen('portfolio');
+          await renderPortfolio();
+        } catch (err) {
+          setBusy(null);
+          showToast(err && err.message ? err.message : 'Could not save folder');
+        }
+      });
+
+      detailBackBtn.addEventListener('click', async () => {
+        activeFolderId = null;
+        showScreen('portfolio');
+        await renderPortfolio();
+      });
+
+      detailAddFilesBtn.addEventListener('click', () => detailFileInput.click());
+      detailFileInput.addEventListener('change', async () => {
+        const files = Array.from(detailFileInput.files || []);
+        detailFileInput.value = '';
+        if (!files.length || !activeFolderId) return;
+        try {
+          setBusy(files.length > 1 ? `Adding 1 of ${files.length}…` : 'Adding file…');
+          const { added, failed } = await storePickedFiles(activeFolderId, files, (i, total) => {
+            if (total > 1) setBusy(`Adding file ${i} of ${total}…`);
+          });
+          setBusy(null);
+          await renderDetailFiles(activeFolderId);
+          if (failed > 0) {
+            showToast(`Added ${added} file(s); ${failed} failed`);
+          } else {
+            showToast(added === 1 ? '1 file added' : `${added} files added`);
+          }
+        } catch {
+          setBusy(null);
+          showToast('Could not add files');
+        }
+      });
+
+      detailDeleteBtn.addEventListener('click', async () => {
+        if (!activeFolderId) return;
+        const folder = await getFolder(activeFolderId);
+        if (!folder) return;
+        openConfirm(
+          'Delete folder?',
+          `This will remove "${folder.title}" and all its files from your device.`,
+          'Delete',
+          async () => {
+            await deleteFolderAndFiles(folder.id);
+            activeFolderId = null;
+            showScreen('portfolio');
+            await renderPortfolio();
+            showToast('Folder deleted');
+          }
+        );
+      });
+
+      confirmCancelBtn.addEventListener('click', closeConfirm);
+      confirmOkBtn.addEventListener('click', async () => {
+        const cb = confirmCallback;
+        closeConfirm();
+        if (cb) await cb();
+      });
+      confirmOverlay.addEventListener('click', e => {
+        if (e.target === confirmOverlay) closeConfirm();
+      });
+
+      viewerCloseBtn.addEventListener('click', closeViewer);
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          if (viewerOverlay.classList.contains('active')) closeViewer();
+          else if (confirmOverlay.classList.contains('active')) closeConfirm();
+        }
+      });
+
+      // Boot
+      async function boot() {
+        try {
+          db = await openDatabase();
+          const profile = loadProfile();
+          if (profile) {
+            showScreen('portfolio');
+            await renderPortfolio();
+          } else {
+            showScreen('enter');
+          }
+        } catch (err) {
+          showScreen('enter');
+          showToast(err && err.message ? err.message : 'Storage unavailable');
+        }
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
