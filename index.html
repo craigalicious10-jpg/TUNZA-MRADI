@@ -61,6 +61,7 @@
       display: flex;
       flex-direction: column;
       background: var(--bg);
+      position: relative;
     }
 
     .screen {
@@ -107,7 +108,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 10px;
       cursor: pointer;
       padding: 0 20px;
     }
@@ -250,7 +251,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
     }
     .brand-title {
       font-size: 32px;
@@ -262,7 +263,7 @@
     .brand-sub {
       font-size: 15px;
       color: var(--muted);
-      margin: 0 0 8px;
+      margin: 0 0 6px;
       text-align: center;
     }
     .consent-card {
@@ -305,6 +306,14 @@
       border-width: 0 2.5px 2.5px 0;
       transform: rotate(45deg) translate(-1px, -1px);
     }
+    .name-backup-panel {
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 4px;
+    }
+    .name-backup-panel.open { display: flex; }
     .privacy-note {
       font-size: 12px;
       color: var(--subtle);
@@ -347,6 +356,9 @@
       font-size: 13px;
       color: var(--muted);
       margin: 2px 0 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .search-wrap {
       padding: 0 20px 10px;
@@ -503,7 +515,31 @@
       font-weight: 600;
     }
 
-    /* Dialog & Toast */
+    /* Overlay & Modal & Toast */
+    .busy-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 90;
+      padding: 24px;
+      text-align: center;
+    }
+    .busy-overlay.open { display: flex; }
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 3px solid var(--border);
+      border-top-color: var(--text);
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -545,7 +581,7 @@
       border-radius: 999px;
       font-size: 14px;
       font-weight: 600;
-      z-index: 80;
+      z-index: 100;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease;
@@ -555,6 +591,19 @@
     .toast.show { opacity: 1; }
     .hidden-input { display: none; }
     .row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .error-banner {
+      width: 100%;
+      background: #241010;
+      border: 1px solid var(--danger);
+      color: #ffd6d6;
+      border-radius: var(--r-md);
+      padding: 12px 14px;
+      font-size: 13px;
+      display: none;
+      text-align: left;
+      word-break: break-word;
+    }
+    .error-banner.show { display: block; }
   </style>
 </head>
 <body>
@@ -568,7 +617,7 @@
             <button type="button" class="lang-btn" data-lang="sw">Kiswahili</button>
           </div>
 
-          <svg width="124" height="124" viewBox="0 0 128 128" fill="none" aria-label="Tunza Mradi Logo">
+          <svg width="120" height="120" viewBox="0 0 128 128" fill="none" aria-label="Tunza Mradi Logo" style="margin-top:8px;">
             <path d="M18 32c18-5 35-2 46 9 11-11 28-14 46-9v62c-18-5-35-2-46 9-11-11-28-14-46-9V32z" fill="#ffffff"/>
             <path d="M64 41v62" stroke="#000000" stroke-width="4.5" stroke-linecap="round"/>
             <path d="M96 20l12 12-45 45-17 5 5-17L96 20z" fill="#ffffff" stroke="#000000" stroke-width="5" stroke-linejoin="round"/>
@@ -577,24 +626,39 @@
           <h1 class="brand-title">Tunza Mradi</h1>
           <p class="brand-sub" data-i18n="tagline"></p>
 
-          <div class="field-group">
-            <label class="field-label" for="start-name" data-i18n="yourNameLabel"></label>
-            <input id="start-name" class="text-input" type="text" autocomplete="name" />
-          </div>
-
           <label id="consent-card" class="consent-card">
             <input id="start-consent" type="checkbox" />
             <span class="consent-text" data-i18n="parentConsentLabel"></span>
           </label>
 
-          <button id="btn-enter" type="button" class="btn-primary" disabled data-i18n="enterButton"></button>
+          <div id="start-error" class="error-banner" role="alert"></div>
 
-          <div id="saved-accounts-wrap" class="saved-accounts" style="display:none;">
-            <span class="field-label" data-i18n="savedAccountsLabel"></span>
-            <div id="saved-accounts-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <button id="btn-google" type="button" class="btn-primary" disabled>
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M21.8 10.2h-9.6v3.9h5.5c-.2 1.3-1 2.4-2.1 3.1v2.6h3.4c2-1.8 3.1-4.5 3.1-7.7 0-.7-.1-1.3-.3-1.9z"/>
+              <path fill="currentColor" d="M12.2 22c2.8 0 5.2-.9 6.9-2.5l-3.4-2.6c-.9.6-2.1 1-3.5 1-2.7 0-5-1.8-5.8-4.3H2.9v2.7C4.6 19.7 8.1 22 12.2 22z"/>
+              <path fill="currentColor" d="M6.4 13.6c-.2-.6-.3-1.1-.3-1.6s.1-1.1.3-1.6V7.7H2.9C2.3 9 2 10.5 2 12s.3 3 .9 4.3l3.5-2.7z"/>
+              <path fill="currentColor" d="M12.2 6.1c1.5 0 2.9.5 4 1.6l3-3C17.4 3 15 2 12.2 2 8.1 2 4.6 4.3 2.9 7.7l3.5 2.7c.8-2.5 3.1-4.3 5.8-4.3z"/>
+            </svg>
+            <span data-i18n="continueWithGoogle"></span>
+          </button>
+
+          <button id="btn-toggle-name-backup" type="button" class="btn-outlined" disabled data-i18n="enterWithNameOnly"></button>
+
+          <div id="name-backup-panel" class="name-backup-panel">
+            <div class="field-group">
+              <label class="field-label" for="start-name" data-i18n="yourNameLabel"></label>
+              <input id="start-name" class="text-input" type="text" autocomplete="name" />
+            </div>
+            <button id="btn-enter" type="button" class="btn-primary" style="min-height:50px;" disabled data-i18n="enterButton"></button>
+
+            <div id="saved-accounts-wrap" class="saved-accounts" style="display:none;">
+              <span class="field-label" data-i18n="savedAccountsLabel"></span>
+              <div id="saved-accounts-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+            </div>
           </div>
 
-          <p class="privacy-note" data-i18n="webPrivacyNote"></p>
+          <p class="privacy-note" data-i18n="privacyNote"></p>
         </div>
       </div>
     </section>
@@ -655,15 +719,15 @@
       <div class="scroll-body">
         <div class="field-group">
           <label class="field-label" for="create-title" data-i18n="projectTitleLabel"></label>
-          <input id="create-title" class="text-input" type="text" />
+          <input id="create-title" class="text-input" type="text" maxlength="120" />
         </div>
         <div class="field-group">
           <label class="field-label" for="create-subject" data-i18n="subjectLabel"></label>
-          <input id="create-subject" class="text-input" type="text" />
+          <input id="create-subject" class="text-input" type="text" maxlength="80" />
         </div>
         <div class="field-group">
           <label class="field-label" for="create-desc" data-i18n="descriptionLabel"></label>
-          <textarea id="create-desc" class="text-area"></textarea>
+          <textarea id="create-desc" class="text-area" maxlength="1000"></textarea>
         </div>
 
         <input id="create-file-input" class="hidden-input" type="file" multiple accept="image/*,video/*,.pdf,.doc,.docx,.ppt,.pptx,.txt,.xls,.xlsx" />
@@ -735,7 +799,7 @@
         <div class="card static">
           <div class="meta-col">
             <p id="menu-student-name" class="item-title"></p>
-            <span class="item-date" data-i18n="savedOnDeviceLabel"></span>
+            <span id="menu-student-sub" class="item-date"></span>
           </div>
           <button id="btn-menu-edit-name" type="button" class="icon-btn" aria-label="Edit name">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -743,6 +807,8 @@
             </svg>
           </button>
         </div>
+
+        <button id="btn-link-google" type="button" class="btn-primary" style="display:none;min-height:52px;" data-i18n="linkGoogleAccount"></button>
 
         <div class="field-group">
           <span class="field-label" data-i18n="languageLabel"></span>
@@ -763,7 +829,7 @@
 
         <button id="btn-switch-account" type="button" class="btn-outlined" data-i18n="switchAccount"></button>
 
-        <p class="privacy-note" style="text-align:left;" data-i18n="webPrivacyNote"></p>
+        <p class="privacy-note" style="text-align:left;" data-i18n="privacyNote"></p>
       </div>
     </section>
 
@@ -787,21 +853,37 @@
     </section>
   </main>
 
-  <!-- MODAL -->
+  <div id="busy-overlay" class="busy-overlay" role="status" aria-live="polite">
+    <div class="spinner" aria-hidden="true"></div>
+    <div id="busy-text" style="font-weight:600;"></div>
+  </div>
+
   <div id="modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true">
     <div id="modal-card" class="modal-card"></div>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script>
+  <script type="module">
     (() => {
       "use strict";
 
+      // Same Firebase project & named Firestore database as the Android app
+      const FIREBASE_CONFIG = {
+        apiKey: "AIzaSyCgj-UIzxfMqYrHbcn2gDV7ngRRSjO1lRA",
+        authDomain: "gen-lang-client-0154240251.firebaseapp.com",
+        projectId: "gen-lang-client-0154240251",
+        storageBucket: "gen-lang-client-0154240251.firebasestorage.app",
+        messagingSenderId: "251495986507"
+      };
+      const FIRESTORE_DATABASE_ID = "ai-studio-android-tunzamra-08dd578d-1d8d-47bb-9b22-139cc2581436";
+      const FIREBASE_SDK = "11.0.2";
+
       const TRASH_MS = 30 * 24 * 60 * 60 * 1000;
       const STORAGE_LANG = "tm_lang";
-      const STORAGE_ACTIVE_USER = "tm_active_user_id";
-      const STORAGE_USERS = "tm_users_v2";
+      const STORAGE_LOCAL_ACTIVE = "tm_active_user_id";
+      const STORAGE_LOCAL_USERS = "tm_users_v2";
+      const STORAGE_GOOGLE_HINT = "tm_had_google_session";
       const DB_NAME = "tunza_mradi_v2";
       const DB_VERSION = 1;
 
@@ -811,10 +893,14 @@
           yourNameLabel: "Your name",
           yourNameHint: "Enter your name",
           parentConsentLabel: "My parent or guardian has said it is okay for me to use this app.",
+          continueWithGoogle: "Continue with Google",
+          signingIn: "Signing in…",
+          enterWithNameOnly: "Enter with name only",
           enterButton: "Enter",
-          savedAccountsLabel: "Switch back to a saved student on this device",
-          webPrivacyNote: "We keep only your name so your folders stay safe on this device. Google Sign-In online sync is available in the Android app.",
+          savedAccountsLabel: "Saved local students on this device",
+          privacyNote: "We keep only your name and email so your folders stay safe with you.",
           myPortfolioTitle: "My Portfolio",
+          savedOnlineLabel: "Saved online",
           savedOnDeviceLabel: "Saved on this device",
           searchPlaceholder: "Search my folders",
           filterAll: "All",
@@ -855,6 +941,9 @@
           saveName: "Save name",
           nameUpdatedToast: "Name updated",
           languageLabel: "Language",
+          linkGoogleAccount: "Link Google account",
+          linkingGoogle: "Moving folders to Google…",
+          linkedGoogleToast: "Work moved to your Google account",
           recentlyDeletedTitle: "Recently deleted",
           recentlyDeletedEmpty: "Recently deleted is empty.",
           recentlyDeletedHint: "Folders stay here for 30 days before they are erased for good.",
@@ -869,6 +958,11 @@
           document: "Document",
           download: "Download / Open",
           close: "Close",
+          savedOtherDeviceNote: "Full file is stored on the device where you added it.",
+          savingBusy: "Saving…",
+          unauthorizedDomainError: (host) =>
+            `Add "${host}" to Firebase Console → Authentication → Settings → Authorized domains to enable Google Sign-In on this site.`,
+          googleOfflineError: "Could not reach Google Sign-In. Check your internet connection or use Enter with name only.",
           fileCount: (n) => n === 1 ? "1 file" : n === 0 ? "Files" : `${n} files`,
           daysLeft: (d) => d <= 1 ? "1 day left" : `${d} days left`,
           filesAdded: (n) => n === 1 ? "1 file added" : `${n} files added`,
@@ -878,10 +972,14 @@
           yourNameLabel: "Jina lako",
           yourNameHint: "Andika jina lako",
           parentConsentLabel: "Mzazi au mlezi wangu ameniruhusu kutumia programu hii.",
+          continueWithGoogle: "Endelea na Google",
+          signingIn: "Inaingia…",
+          enterWithNameOnly: "Ingia kwa jina pekee",
           enterButton: "Ingia",
-          savedAccountsLabel: "Rudi kwenye akaunti iliyohifadhiwa",
-          webPrivacyNote: "Tunahifadhi jina lako pekee ili folda zako zibaki salama kwenye kifaa hiki. Kuingia na Google mtandaoni kunapatikana kwenye programu ya Android.",
+          savedAccountsLabel: "Wanafunzi waliohifadhiwa kwenye kifaa hiki",
+          privacyNote: "Tunahifadhi jina na barua pepe yako pekee ili folda zako zibaki salama.",
           myPortfolioTitle: "Jalada Langu",
+          savedOnlineLabel: "Imehifadhiwa mtandaoni",
           savedOnDeviceLabel: "Imehifadhiwa kwenye kifaa hiki",
           searchPlaceholder: "Tafuta folda zangu",
           filterAll: "Zote",
@@ -922,6 +1020,9 @@
           saveName: "Hifadhi jina",
           nameUpdatedToast: "Jina limesasishwa",
           languageLabel: "Lugha",
+          linkGoogleAccount: "Unganisha akaunti ya Google",
+          linkingGoogle: "Inahamisha folda kwenda Google…",
+          linkedGoogleToast: "Kazi zako zimehamishiwa kwenye Google",
           recentlyDeletedTitle: "Vilivyofutwa hivi karibuni",
           recentlyDeletedEmpty: "Hakuna folda iliyofutwa.",
           recentlyDeletedHint: "Folda hukaa hapa siku 30 kabla ya kufutwa kabisa.",
@@ -936,6 +1037,11 @@
           document: "Hati",
           download: "Pakua / Fungua",
           close: "Funga",
+          savedOtherDeviceNote: "Faili kamili imehifadhiwa kwenye kifaa uliyoongezea.",
+          savingBusy: "Inahifadhi…",
+          unauthorizedDomainError: (host) =>
+            `Ongeza "${host}" kwenye Firebase Console → Authentication → Settings → Authorized domains ili kuwasha Google Sign-In.`,
+          googleOfflineError: "Imeshindwa kuwasiliana na Google. Angalia mtandao wako au ingia kwa jina pekee.",
           fileCount: (n) => n === 1 ? "Faili 1" : n === 0 ? "Faili" : `Faili ${n}`,
           daysLeft: (d) => d <= 1 ? "Siku 1 imebaki" : `Siku ${d} zimebaki`,
           filesAdded: (n) => n === 1 ? "Faili 1 imeongezwa" : `Faili ${n} zimeongezwa`,
@@ -944,38 +1050,98 @@
 
       const state = {
         lang: localStorage.getItem(STORAGE_LANG) === "sw" ? "sw" : "en",
-        users: loadUsers(),
-        activeUserId: localStorage.getItem(STORAGE_ACTIVE_USER) || null,
+        localUsers: loadLocalUsers(),
+        session: null, // { mode: 'google'|'local', userId, name, email }
         folders: [],
+        currentFiles: [],
         searchQuery: "",
         selectedSubject: null,
         pendingFiles: [],
         currentFolderId: null,
         activeObjectUrls: [],
+        unsubFolders: null,
+        unsubFiles: null,
+        purgedOnceForUser: null,
       };
 
       let db = null;
+      let fb = null; // lazily loaded Firebase modules & instances
       let toastTimer = null;
 
       function t(key) { return I18N[state.lang][key]; }
 
-      function loadUsers() {
+      function loadLocalUsers() {
         try {
-          const parsed = JSON.parse(localStorage.getItem(STORAGE_USERS) || "[]");
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_LOCAL_USERS) || "[]");
           return Array.isArray(parsed) ? parsed : [];
         } catch {
           return [];
         }
       }
-      function saveUsers() {
-        localStorage.setItem(STORAGE_USERS, JSON.stringify(state.users));
-      }
-      function currentUser() {
-        return state.users.find((u) => u.id === state.activeUserId) || null;
+      function saveLocalUsers() {
+        localStorage.setItem(STORAGE_LOCAL_USERS, JSON.stringify(state.localUsers));
       }
 
       function uid(prefix) {
         return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+      }
+
+      function setBusy(msg) {
+        const overlay = document.getElementById("busy-overlay");
+        if (msg) {
+          document.getElementById("busy-text").textContent = msg;
+          overlay.classList.add("open");
+        } else {
+          overlay.classList.remove("open");
+        }
+      }
+
+      function showStartError(msg) {
+        const el = document.getElementById("start-error");
+        if (!msg) {
+          el.textContent = "";
+          el.classList.remove("show");
+        } else {
+          el.textContent = msg;
+          el.classList.add("show");
+        }
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+      }
+
+      function stopListeners() {
+        if (state.unsubFolders) { state.unsubFolders(); state.unsubFolders = null; }
+        if (state.unsubFiles) { state.unsubFiles(); state.unsubFiles = null; }
+      }
+
+      async function loadFirebase() {
+        if (fb) return fb;
+        const [appMod, authMod, fsMod] = await Promise.all([
+          import(`https://www.gstatic.com/firebasejs/${FIREBASE_SDK}/firebase-app.js`),
+          import(`https://www.gstatic.com/firebasejs/${FIREBASE_SDK}/firebase-auth.js`),
+          import(`https://www.gstatic.com/firebasejs/${FIREBASE_SDK}/firebase-firestore.js`)
+        ]);
+        const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(FIREBASE_CONFIG);
+        const auth = authMod.getAuth(app);
+        const firestore = fsMod.getFirestore(app, FIRESTORE_DATABASE_ID);
+        fb = { app, auth, firestore, authMod, fsMod };
+        return fb;
+      }
+
+      function mapAuthError(err) {
+        const code = err && err.code ? String(err.code) : "";
+        if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") return null;
+        if (code === "auth/unauthorized-domain") {
+          return t("unauthorizedDomainError")(window.location.hostname || window.location.origin);
+        }
+        if (code === "auth/network-request-failed") return t("googleOfflineError");
+        return (err && err.message) ? err.message : t("googleOfflineError");
       }
 
       function openDb() {
@@ -997,7 +1163,7 @@
         });
       }
 
-      function tx(storeName, mode, fn) {
+      function idbTx(storeName, mode, fn) {
         return new Promise((resolve, reject) => {
           const transaction = db.transaction(storeName, mode);
           const store = transaction.objectStore(storeName);
@@ -1007,47 +1173,319 @@
         });
       }
 
-      async function loadFoldersForUser(userId) {
-        const all = await tx("folders", "readonly", (s) => s.index("by_user").getAll(userId));
+      async function getLocalBlob(fileId) {
+        try {
+          const rec = await idbTx("files", "readonly", (s) => s.get(fileId));
+          return rec && rec.blob ? rec.blob : null;
+        } catch {
+          return null;
+        }
+      }
+
+      function kindCode(mime) {
+        if ((mime || "").startsWith("image/")) return "photo";
+        if ((mime || "").startsWith("video/")) return "video";
+        return "document";
+      }
+
+      function kindLabelFromCode(code, mime) {
+        const k = code || kindCode(mime);
+        if (k === "photo") return t("picture");
+        if (k === "video") return t("video");
+        return t("document");
+      }
+
+      async function createImageThumbBase64(file) {
+        if (!(file.type || "").startsWith("image/")) return null;
+        try {
+          const url = URL.createObjectURL(file);
+          const img = await new Promise((resolve, reject) => {
+            const i = new Image();
+            i.onload = () => resolve(i);
+            i.onerror = reject;
+            i.src = url;
+          });
+          URL.revokeObjectURL(url);
+          const maxSide = 320;
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height, 1));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.65);
+          const b64 = dataUrl.includes(",") ? dataUrl.split(",")[1] : dataUrl;
+          return b64.length <= 135000 ? b64 : null;
+        } catch {
+          return null;
+        }
+      }
+
+      function tsToMs(val) {
+        if (!val) return Date.now();
+        if (typeof val === "number") return val;
+        if (typeof val.toMillis === "function") return val.toMillis();
+        return Date.now();
+      }
+
+      // ---- Cloud (Firestore) helpers ----
+      async function ensureGoogleProfileDoc(user, preferredName) {
+        const { firestore, fsMod } = await loadFirebase();
+        const ref = fsMod.doc(firestore, "users", user.uid);
+        const snap = await fsMod.getDoc(ref);
+        const safeName = (preferredName || user.displayName || "Student").trim().slice(0, 80) || "Student";
+        const safeEmail = (user.email || "").trim().slice(0, 160);
+        if (snap.exists()) {
+          const updateData = {
+            consentGiven: true,
+            language: state.lang,
+            updatedAt: fsMod.serverTimestamp()
+          };
+          if (safeEmail) updateData.email = safeEmail;
+          await fsMod.updateDoc(ref, updateData);
+          const data = snap.data() || {};
+          return {
+            name: (data.displayName || safeName).trim(),
+            email: data.email || safeEmail,
+            language: data.language === "sw" ? "sw" : state.lang
+          };
+        } else {
+          const createData = {
+            userId: user.uid,
+            displayName: safeName,
+            consentGiven: true,
+            language: state.lang,
+            createdAt: fsMod.serverTimestamp(),
+            updatedAt: fsMod.serverTimestamp()
+          };
+          if (safeEmail) createData.email = safeEmail;
+          await fsMod.setDoc(ref, createData);
+          return { name: safeName, email: safeEmail, language: state.lang };
+        }
+      }
+
+      function startGoogleFolderListener(userId) {
+        stopListeners();
+        const { firestore, fsMod } = fb;
+        const q = fsMod.query(
+          fsMod.collection(firestore, "users", userId, "projects"),
+          fsMod.orderBy("createdAt", "desc")
+        );
+        state.unsubFolders = fsMod.onSnapshot(q, async (snapshot) => {
+          state.folders = snapshot.docs.map((d) => {
+            const x = d.data() || {};
+            return {
+              id: d.id,
+              userId: x.userId || userId,
+              title: x.title || "",
+              subject: x.subject || "",
+              description: x.description || "",
+              itemCount: typeof x.itemCount === "number" ? x.itemCount : 0,
+              totalBytes: typeof x.totalBytes === "number" ? x.totalBytes : 0,
+              coverThumbBase64: x.coverThumbBase64 || null,
+              trashed: Boolean(x.trashed),
+              trashedAt: x.trashedAt ? tsToMs(x.trashedAt) : null,
+              createdAt: tsToMs(x.createdAt),
+              updatedAt: tsToMs(x.updatedAt)
+            };
+          });
+
+          if (state.purgedOnceForUser !== userId) {
+            state.purgedOnceForUser = userId;
+            const now = Date.now();
+            for (const f of state.folders) {
+              if (f.trashed && f.trashedAt && now - f.trashedAt >= TRASH_MS) {
+                await hardDeleteFolderCloud(userId, f.id);
+              }
+            }
+          }
+
+          if (document.getElementById("screen-portfolio").classList.contains("active")) renderPortfolio();
+          if (document.getElementById("screen-trash").classList.contains("active")) renderTrash();
+          if (document.getElementById("screen-menu").classList.contains("active")) renderMenu();
+          if (document.getElementById("screen-detail").classList.contains("active")) {
+            renderDetailHeaderOnly();
+          }
+        }, (err) => {
+          showToast(err.message || "Could not load folders");
+        });
+      }
+
+      function startGoogleFilesListener(userId, folderId) {
+        if (state.unsubFiles) { state.unsubFiles(); state.unsubFiles = null; }
+        const { firestore, fsMod } = fb;
+        const q = fsMod.query(
+          fsMod.collection(firestore, "users", userId, "projects", folderId, "items"),
+          fsMod.orderBy("createdAt", "asc")
+        );
+        state.unsubFiles = fsMod.onSnapshot(q, async (snapshot) => {
+          state.currentFiles = snapshot.docs.map((d) => {
+            const x = d.data() || {};
+            return {
+              id: d.id,
+              folderId,
+              userId,
+              kind: x.kind || "document",
+              name: x.fileName || "File",
+              mimeType: x.mimeType || "application/octet-stream",
+              localUri: x.localUri || "",
+              thumbBase64: x.thumbBase64 || null,
+              size: typeof x.sizeBytes === "number" ? x.sizeBytes : 0,
+              durationSeconds: typeof x.durationSeconds === "number" ? x.durationSeconds : 0,
+              createdAt: tsToMs(x.createdAt)
+            };
+          });
+          if (document.getElementById("screen-detail").classList.contains("active")) {
+            await renderDetailFilesList();
+          }
+        }, (err) => {
+          showToast(err.message || "Could not load files");
+        });
+      }
+
+      async function hardDeleteFolderCloud(userId, folderId) {
+        const { firestore, fsMod } = fb;
+        const itemsSnap = await fsMod.getDocs(fsMod.collection(firestore, "users", userId, "projects", folderId, "items"));
+        for (const itemDoc of itemsSnap.docs) {
+          await fsMod.deleteDoc(itemDoc.ref);
+          await idbTx("files", "readwrite", (s) => s.delete(itemDoc.id)).catch(() => {});
+        }
+        await fsMod.deleteDoc(fsMod.doc(firestore, "users", userId, "projects", folderId));
+      }
+
+      // ---- Local (IndexedDB) helpers ----
+      async function loadLocalFolders(userId) {
+        const all = await idbTx("folders", "readonly", (s) => s.index("by_user").getAll(userId));
         const now = Date.now();
         const kept = [];
         for (const f of all) {
           if (f.trashed && f.trashedAt && now - f.trashedAt >= TRASH_MS) {
-            await hardDeleteFolder(f.id);
+            await hardDeleteFolderLocal(f.id);
           } else {
-            kept.push(f);
+            kept.push({
+              ...f,
+              itemCount: typeof f.itemCount === "number" ? f.itemCount : (f.fileCount || 0)
+            });
           }
         }
         kept.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         state.folders = kept;
       }
 
-      async function getFilesForFolder(folderId) {
-        const files = await tx("files", "readonly", (s) => s.index("by_folder").getAll(folderId));
+      async function getLocalFilesForFolder(folderId) {
+        const files = await idbTx("files", "readonly", (s) => s.index("by_folder").getAll(folderId));
         files.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-        return files;
+        return files.map((f) => ({
+          ...f,
+          kind: f.kind || kindCode(f.mimeType)
+        }));
       }
 
-      async function hardDeleteFolder(folderId) {
-        const files = await getFilesForFolder(folderId);
+      async function hardDeleteFolderLocal(folderId) {
+        const files = await getLocalFilesForFolder(folderId);
         for (const f of files) {
-          await tx("files", "readwrite", (s) => s.delete(f.id));
+          await idbTx("files", "readwrite", (s) => s.delete(f.id));
         }
-        await tx("folders", "readwrite", (s) => s.delete(folderId));
+        await idbTx("folders", "readwrite", (s) => s.delete(folderId));
       }
 
-      function showToast(msg) {
-        const el = document.getElementById("toast");
-        el.textContent = msg;
-        el.classList.add("show");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+      async function migrateLocalToGoogleAccount(localUser, googleUser) {
+        const { firestore, fsMod } = await loadFirebase();
+        const profile = await ensureGoogleProfileDoc(googleUser, localUser.name);
+
+        const localFolders = await idbTx("folders", "readonly", (s) => s.index("by_user").getAll(localUser.id));
+        for (const f of localFolders) {
+          const folderRef = fsMod.doc(firestore, "users", googleUser.uid, "projects", f.id);
+          const localFiles = await getLocalFilesForFolder(f.id);
+          let totalBytes = 0;
+          let cover = null;
+          const prepared = [];
+          for (const lf of localFiles) {
+            totalBytes += (lf.size || 0);
+            let thumb = lf.thumbBase64 || null;
+            if (!thumb && lf.blob) {
+              thumb = await createImageThumbBase64(lf.blob);
+            }
+            if (!cover && thumb) cover = thumb;
+            prepared.push({ lf, thumb });
+          }
+
+          const folderPayload = {
+            userId: googleUser.uid,
+            title: (f.title || "Untitled").slice(0, 120),
+            subject: (f.subject || "").slice(0, 80),
+            description: (f.description || "").slice(0, 1000),
+            itemCount: prepared.length,
+            totalBytes,
+            trashed: Boolean(f.trashed),
+            createdAt: fsMod.serverTimestamp(),
+            updatedAt: fsMod.serverTimestamp()
+          };
+          if (cover) folderPayload.coverThumbBase64 = cover;
+          if (f.trashed) folderPayload.trashedAt = fsMod.serverTimestamp();
+          await fsMod.setDoc(folderRef, folderPayload);
+
+          for (const { lf, thumb } of prepared) {
+            const itemPayload = {
+              userId: googleUser.uid,
+              projectId: f.id,
+              kind: kindCode(lf.mimeType),
+              fileName: (lf.name || "File").slice(0, 160),
+              mimeType: (lf.mimeType || "application/octet-stream").slice(0, 120),
+              localUri: `web://idb/${lf.id}`,
+              sizeBytes: Math.min(209715200, Math.max(0, lf.size || 0)),
+              durationSeconds: 0,
+              createdAt: fsMod.serverTimestamp(),
+              updatedAt: fsMod.serverTimestamp()
+            };
+            if (thumb) itemPayload.thumbBase64 = thumb;
+            await fsMod.setDoc(
+              fsMod.doc(firestore, "users", googleUser.uid, "projects", f.id, "items", lf.id),
+              itemPayload
+            );
+          }
+
+          await idbTx("folders", "readwrite", (s) => s.delete(f.id));
+        }
+
+        state.localUsers = state.localUsers.filter((u) => u.id !== localUser.id);
+        saveLocalUsers();
+        localStorage.removeItem(STORAGE_LOCAL_ACTIVE);
+        localStorage.setItem(STORAGE_GOOGLE_HINT, "1");
+
+        state.session = {
+          mode: "google",
+          userId: googleUser.uid,
+          name: profile.name,
+          email: profile.email
+        };
+        state.searchQuery = "";
+        state.selectedSubject = null;
+        document.getElementById("search-input").value = "";
+        startGoogleFolderListener(googleUser.uid);
+      }
+
+      // ---- DOM helpers ----
+      function el(tag, attrs, children) {
+        const node = document.createElement(tag);
+        if (attrs) {
+          Object.entries(attrs).forEach(([k, v]) => {
+            if (k === "class") node.className = v;
+            else if (k === "text") node.textContent = v;
+            else if (k.startsWith("on") && typeof v === "function") node.addEventListener(k.slice(2), v);
+            else if (v !== null && v !== undefined) node.setAttribute(k, v);
+          });
+        }
+        if (Array.isArray(children)) children.forEach((c) => c && node.appendChild(c));
+        return node;
       }
 
       function showScreen(id) {
         document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
         document.getElementById(id).classList.add("active");
-        if (id !== "screen-detail") revokeViewerUrls();
+        if (id !== "screen-detail") {
+          revokeViewerUrls();
+          if (state.unsubFiles) { state.unsubFiles(); state.unsubFiles = null; }
+        }
       }
 
       function revokeViewerUrls() {
@@ -1072,26 +1510,6 @@
         return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
       }
 
-      function kindLabel(mime) {
-        if ((mime || "").startsWith("image/")) return t("picture");
-        if ((mime || "").startsWith("video/")) return t("video");
-        return t("document");
-      }
-
-      function el(tag, attrs, children) {
-        const node = document.createElement(tag);
-        if (attrs) {
-          Object.entries(attrs).forEach(([k, v]) => {
-            if (k === "class") node.className = v;
-            else if (k === "text") node.textContent = v;
-            else if (k.startsWith("on") && typeof v === "function") node.addEventListener(k.slice(2), v);
-            else if (v !== null && v !== undefined) node.setAttribute(k, v);
-          });
-        }
-        if (Array.isArray(children)) children.forEach((c) => c && node.appendChild(c));
-        return node;
-      }
-
       function applyLanguage() {
         document.documentElement.lang = state.lang;
         document.querySelectorAll(".lang-btn").forEach((btn) => {
@@ -1109,34 +1527,48 @@
           state.pendingFiles.length ? t("addMoreFiles") : t("addFiles");
       }
 
-      function setLanguage(lang) {
+      async function setLanguage(lang) {
         state.lang = lang === "sw" ? "sw" : "en";
         localStorage.setItem(STORAGE_LANG, state.lang);
         applyLanguage();
+        if (state.session && state.session.mode === "google" && fb) {
+          try {
+            await fb.fsMod.updateDoc(fb.fsMod.doc(fb.firestore, "users", state.session.userId), {
+              language: state.lang,
+              updatedAt: fb.fsMod.serverTimestamp()
+            });
+          } catch {}
+        }
         if (document.getElementById("screen-start").classList.contains("active")) renderStart();
         if (document.getElementById("screen-portfolio").classList.contains("active")) renderPortfolio();
         if (document.getElementById("screen-menu").classList.contains("active")) renderMenu();
         if (document.getElementById("screen-trash").classList.contains("active")) renderTrash();
-        if (document.getElementById("screen-detail").classList.contains("active")) renderDetail();
+        if (document.getElementById("screen-detail").classList.contains("active")) {
+          renderDetailHeaderOnly();
+          await renderDetailFilesList();
+        }
       }
 
+      // ---- Render screens ----
       function renderStart() {
         const listWrap = document.getElementById("saved-accounts-wrap");
         const list = document.getElementById("saved-accounts-list");
         list.textContent = "";
-        if (state.users.length > 0) {
+        if (state.localUsers.length > 0) {
           listWrap.style.display = "flex";
-          state.users.forEach((u) => {
+          state.localUsers.forEach((u) => {
             list.appendChild(el("button", {
               type: "button",
               class: "account-chip",
               onclick: async () => {
-                state.activeUserId = u.id;
-                localStorage.setItem(STORAGE_ACTIVE_USER, u.id);
+                if (!document.getElementById("start-consent").checked) return;
+                stopListeners();
+                localStorage.setItem(STORAGE_LOCAL_ACTIVE, u.id);
+                state.session = { mode: "local", userId: u.id, name: u.name, email: "" };
                 state.searchQuery = "";
                 state.selectedSubject = null;
                 document.getElementById("search-input").value = "";
-                await loadFoldersForUser(u.id);
+                await loadLocalFolders(u.id);
                 renderPortfolio();
                 showScreen("screen-portfolio");
               }
@@ -1148,28 +1580,30 @@
         } else {
           listWrap.style.display = "none";
         }
-        updateEnterButton();
+        updateStartButtons();
       }
 
-      function updateEnterButton() {
-        const name = document.getElementById("start-name").value.trim();
+      function updateStartButtons() {
         const checked = document.getElementById("start-consent").checked;
+        const name = document.getElementById("start-name").value.trim();
         document.getElementById("consent-card").classList.toggle("checked", checked);
-        document.getElementById("btn-enter").disabled = !(name && checked);
+        document.getElementById("btn-google").disabled = !checked;
+        document.getElementById("btn-toggle-name-backup").disabled = !checked;
+        document.getElementById("btn-enter").disabled = !(checked && name);
+        if (!checked) {
+          document.getElementById("name-backup-panel").classList.remove("open");
+        }
       }
 
-      function activeFolders() {
-        return state.folders.filter((f) => !f.trashed);
-      }
+      function activeFolders() { return state.folders.filter((f) => !f.trashed); }
       function trashedFolders() {
         return state.folders.filter((f) => f.trashed).sort((a, b) => (b.trashedAt || 0) - (a.trashedAt || 0));
       }
 
       function renderPortfolio() {
-        const user = currentUser();
-        if (!user) { showScreen("screen-start"); return; }
-
-        document.getElementById("portfolio-subtitle").textContent = `${user.name} · ${t("savedOnDeviceLabel")}`;
+        if (!state.session) { showScreen("screen-start"); return; }
+        const modeText = state.session.mode === "google" ? t("savedOnlineLabel") : t("savedOnDeviceLabel");
+        document.getElementById("portfolio-subtitle").textContent = `${state.session.name} · ${modeText}`;
 
         const active = activeFolders();
         const subjectsSeen = new Map();
@@ -1240,30 +1674,31 @@
 
         filtered.forEach((f) => {
           const thumb = el("div", { class: "thumb-box" });
-          const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-          svg.setAttribute("width", "24");
-          svg.setAttribute("height", "24");
-          svg.setAttribute("viewBox", "0 0 24 24");
-          svg.setAttribute("fill", "currentColor");
-          const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-          path.setAttribute("d", "M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z");
-          svg.appendChild(path);
-          thumb.appendChild(svg);
+          if (f.coverThumbBase64) {
+            thumb.appendChild(el("img", { src: `data:image/jpeg;base64,${f.coverThumbBase64}`, alt: f.title }));
+          } else {
+            const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            svg.setAttribute("width", "24");
+            svg.setAttribute("height", "24");
+            svg.setAttribute("viewBox", "0 0 24 24");
+            svg.setAttribute("fill", "currentColor");
+            const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            path.setAttribute("d", "M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z");
+            svg.appendChild(path);
+            thumb.appendChild(svg);
+          }
 
+          const count = f.itemCount || 0;
           list.appendChild(el("button", {
             type: "button",
             class: "card",
-            onclick: () => {
-              state.currentFolderId = f.id;
-              renderDetail();
-              showScreen("screen-detail");
-            }
+            onclick: () => openFolderDetail(f.id)
           }, [
             thumb,
             el("div", { class: "meta-col" }, [
               el("div", { class: "item-title", text: f.title }),
               el("div", { class: "item-sub", text: (f.subject || "").trim() || t("generalSubject") }),
-              el("div", { class: "item-date", text: `${fmtDate(f.createdAt)}${f.fileCount ? " · " + t("fileCount")(f.fileCount) : ""}` })
+              el("div", { class: "item-date", text: `${fmtDate(f.createdAt)}${count ? " · " + t("fileCount")(count) : ""}` })
             ])
           ]));
         });
@@ -1292,7 +1727,7 @@
           list.appendChild(el("div", { class: "card static", style: "padding:10px 14px;" }, [
             el("div", { class: "meta-col" }, [
               el("div", { class: "item-title", style: "font-size:14px;", text: file.name }),
-              el("div", { class: "item-date", text: `${kindLabel(file.type)} · ${fmtSize(file.size)}` })
+              el("div", { class: "item-date", text: `${kindLabelFromCode(null, file.type)} · ${fmtSize(file.size)}` })
             ]),
             el("button", {
               type: "button",
@@ -1304,10 +1739,22 @@
         });
       }
 
-      async function renderDetail() {
+      async function openFolderDetail(folderId) {
+        state.currentFolderId = folderId;
+        state.currentFiles = [];
+        showScreen("screen-detail");
+        renderDetailHeaderOnly();
+        if (state.session && state.session.mode === "google") {
+          startGoogleFilesListener(state.session.userId, folderId);
+        } else {
+          state.currentFiles = await getLocalFilesForFolder(folderId);
+          await renderDetailFilesList();
+        }
+      }
+
+      function renderDetailHeaderOnly() {
         const folder = state.folders.find((f) => f.id === state.currentFolderId && !f.trashed);
         if (!folder) { renderPortfolio(); showScreen("screen-portfolio"); return; }
-
         const head = document.getElementById("detail-header");
         head.textContent = "";
         head.appendChild(el("h2", { class: "detail-title", text: folder.title }));
@@ -1319,8 +1766,12 @@
         if ((folder.description || "").trim()) {
           head.appendChild(el("p", { class: "detail-desc", text: folder.description }));
         }
+      }
 
-        const files = await getFilesForFolder(folder.id);
+      async function renderDetailFilesList() {
+        const folder = state.folders.find((f) => f.id === state.currentFolderId && !f.trashed);
+        if (!folder) return;
+        const files = state.currentFiles;
         document.getElementById("detail-files-heading").textContent = t("fileCount")(files.length);
 
         const list = document.getElementById("detail-files-list");
@@ -1332,24 +1783,27 @@
           return;
         }
 
-        files.forEach((f) => {
+        for (const f of files) {
           const thumb = el("div", { class: "thumb-box" });
-          if ((f.mimeType || "").startsWith("image/") && f.blob) {
-            const url = URL.createObjectURL(f.blob);
+          const blob = f.blob || await getLocalBlob(f.id);
+          if (f.thumbBase64) {
+            thumb.appendChild(el("img", { src: `data:image/jpeg;base64,${f.thumbBase64}`, alt: f.name }));
+          } else if ((f.mimeType || "").startsWith("image/") && blob) {
+            const url = URL.createObjectURL(blob);
             state.activeObjectUrls.push(url);
             thumb.appendChild(el("img", { src: url, alt: f.name }));
           } else {
             thumb.appendChild(el("span", {
-              text: (f.mimeType || "").startsWith("video/") ? "▶" : "📄",
+              text: f.kind === "video" ? "▶" : "📄",
               style: "font-size:20px;"
             }));
           }
 
-          list.appendChild(el("div", { class: "card", onclick: () => openFileViewer(f) }, [
+          list.appendChild(el("div", { class: "card", onclick: () => openFileViewer(f, blob) }, [
             thumb,
             el("div", { class: "meta-col" }, [
               el("div", { class: "item-title", style: "font-size:15px;", text: f.name }),
-              el("div", { class: "item-date", text: `${kindLabel(f.mimeType)} · ${fmtSize(f.size)}` })
+              el("div", { class: "item-date", text: `${kindLabelFromCode(f.kind, f.mimeType)} · ${fmtSize(f.size)}` })
             ]),
             el("button", {
               type: "button",
@@ -1358,22 +1812,44 @@
               onclick: (e) => {
                 e.stopPropagation();
                 openConfirmModal(t("removeFileTitle"), f.name, t("remove"), async () => {
-                  await tx("files", "readwrite", (s) => s.delete(f.id));
-                  folder.fileCount = Math.max(0, (folder.fileCount || 1) - 1);
-                  await tx("folders", "readwrite", (s) => s.put(folder));
-                  showToast(t("fileRemovedToast"));
-                  renderDetail();
+                  await removeFileFromFolder(folder, f);
                 }, true);
               }
             }, [el("span", { text: "🗑", style: "font-size:18px;" })])
           ]));
-        });
+        }
+      }
+
+      async function removeFileFromFolder(folder, f) {
+        if (state.session.mode === "google") {
+          const { firestore, fsMod } = fb;
+          await fsMod.deleteDoc(fsMod.doc(firestore, "users", state.session.userId, "projects", folder.id, "items", f.id));
+          await fsMod.updateDoc(fsMod.doc(firestore, "users", state.session.userId, "projects", folder.id), {
+            itemCount: Math.max(0, (folder.itemCount || 1) - 1),
+            totalBytes: Math.max(0, (folder.totalBytes || 0) - (f.size || 0)),
+            updatedAt: fsMod.serverTimestamp()
+          });
+          await idbTx("files", "readwrite", (s) => s.delete(f.id)).catch(() => {});
+        } else {
+          await idbTx("files", "readwrite", (s) => s.delete(f.id));
+          folder.itemCount = Math.max(0, (folder.itemCount || 1) - 1);
+          folder.fileCount = folder.itemCount;
+          await idbTx("folders", "readwrite", (s) => s.put(folder));
+          state.currentFiles = await getLocalFilesForFolder(folder.id);
+          await renderDetailFilesList();
+        }
+        showToast(t("fileRemovedToast"));
       }
 
       function renderMenu() {
-        const user = currentUser();
-        if (!user) { showScreen("screen-start"); return; }
-        document.getElementById("menu-student-name").textContent = user.name;
+        if (!state.session) { showScreen("screen-start"); return; }
+        document.getElementById("menu-student-name").textContent = state.session.name;
+        document.getElementById("menu-student-sub").textContent =
+          state.session.mode === "google" && state.session.email
+            ? state.session.email
+            : t("savedOnDeviceLabel");
+        document.getElementById("btn-link-google").style.display =
+          state.session.mode === "local" ? "inline-flex" : "none";
         const count = trashedFolders().length;
         document.getElementById("menu-trash-label").textContent =
           count > 0 ? `${t("recentlyDeletedTitle")} (${count})` : t("recentlyDeletedTitle");
@@ -1402,11 +1878,20 @@
                 style: "width:auto;min-height:48px;flex:1;",
                 text: t("restore"),
                 onclick: async () => {
-                  f.trashed = false;
-                  delete f.trashedAt;
-                  await tx("folders", "readwrite", (s) => s.put(f));
+                  if (state.session.mode === "google") {
+                    const { firestore, fsMod } = fb;
+                    await fsMod.updateDoc(fsMod.doc(firestore, "users", state.session.userId, "projects", f.id), {
+                      trashed: false,
+                      trashedAt: fsMod.deleteField(),
+                      updatedAt: fsMod.serverTimestamp()
+                    });
+                  } else {
+                    f.trashed = false;
+                    delete f.trashedAt;
+                    await idbTx("folders", "readwrite", (s) => s.put(f));
+                    renderTrash();
+                  }
                   showToast(t("folderRestoredToast"));
-                  renderTrash();
                 }
               }),
               el("button", {
@@ -1415,10 +1900,14 @@
                 style: "flex:1;",
                 text: t("deleteForever"),
                 onclick: () => openConfirmModal(t("deleteForeverTitle"), t("deleteForeverMessage"), t("deleteForever"), async () => {
-                  await hardDeleteFolder(f.id);
-                  state.folders = state.folders.filter((x) => x.id !== f.id);
+                  if (state.session.mode === "google") {
+                    await hardDeleteFolderCloud(state.session.userId, f.id);
+                  } else {
+                    await hardDeleteFolderLocal(f.id);
+                    state.folders = state.folders.filter((x) => x.id !== f.id);
+                    renderTrash();
+                  }
                   showToast(t("folderDeletedForeverToast"));
-                  renderTrash();
                 }, true)
               })
             ])
@@ -1452,9 +1941,9 @@
       function openEditFolderModal(folder) {
         const card = document.getElementById("modal-card");
         card.textContent = "";
-        const titleIn = el("input", { class: "text-input", type: "text", value: folder.title });
-        const subjIn = el("input", { class: "text-input", type: "text", value: folder.subject || "" });
-        const descIn = el("textarea", { class: "text-area" });
+        const titleIn = el("input", { class: "text-input", type: "text", value: folder.title, maxlength: "120" });
+        const subjIn = el("input", { class: "text-input", type: "text", value: folder.subject || "", maxlength: "80" });
+        const descIn = el("textarea", { class: "text-area", maxlength: "1000" });
         descIn.value = folder.description || "";
         const saveBtn = el("button", {
           type: "button",
@@ -1464,13 +1953,25 @@
           onclick: async () => {
             const newTitle = titleIn.value.trim();
             if (!newTitle) return;
-            folder.title = newTitle;
-            folder.subject = subjIn.value.trim();
-            folder.description = descIn.value.trim();
-            await tx("folders", "readwrite", (s) => s.put(folder));
+            const newSubj = subjIn.value.trim();
+            const newDesc = descIn.value.trim();
+            if (state.session.mode === "google") {
+              const { firestore, fsMod } = fb;
+              await fsMod.updateDoc(fsMod.doc(firestore, "users", state.session.userId, "projects", folder.id), {
+                title: newTitle.slice(0, 120),
+                subject: newSubj.slice(0, 80),
+                description: newDesc.slice(0, 1000),
+                updatedAt: fsMod.serverTimestamp()
+              });
+            } else {
+              folder.title = newTitle;
+              folder.subject = newSubj;
+              folder.description = newDesc;
+              await idbTx("folders", "readwrite", (s) => s.put(folder));
+              renderDetailHeaderOnly();
+            }
             closeModal();
             showToast(t("folderUpdatedToast"));
-            renderDetail();
           }
         });
         titleIn.addEventListener("input", () => { saveBtn.disabled = !titleIn.value.trim(); });
@@ -1486,20 +1987,29 @@
         document.getElementById("modal-backdrop").classList.add("open");
       }
 
-      function openEditNameModal(user) {
+      function openEditNameModal() {
         const card = document.getElementById("modal-card");
         card.textContent = "";
-        const nameIn = el("input", { class: "text-input", type: "text", value: user.name });
+        const nameIn = el("input", { class: "text-input", type: "text", value: state.session.name, maxlength: "80" });
         const saveBtn = el("button", {
           type: "button",
           class: "btn-primary",
           style: "width:auto;min-height:48px;",
           text: t("saveName"),
-          onclick: () => {
-            const n = nameIn.value.trim();
+          onclick: async () => {
+            const n = nameIn.value.trim().slice(0, 80);
             if (!n) return;
-            user.name = n;
-            saveUsers();
+            if (state.session.mode === "google") {
+              const { firestore, fsMod } = fb;
+              await fsMod.updateDoc(fsMod.doc(firestore, "users", state.session.userId), {
+                displayName: n,
+                updatedAt: fsMod.serverTimestamp()
+              });
+            } else {
+              const u = state.localUsers.find((x) => x.id === state.session.userId);
+              if (u) { u.name = n; saveLocalUsers(); }
+            }
+            state.session.name = n;
             closeModal();
             showToast(t("nameUpdatedToast"));
             renderMenu();
@@ -1516,19 +2026,24 @@
         document.getElementById("modal-backdrop").classList.add("open");
       }
 
-      function openFileViewer(f) {
+      function openFileViewer(f, blob) {
         const card = document.getElementById("modal-card");
         card.textContent = "";
         card.appendChild(el("h3", { class: "modal-title", style: "font-size:16px;", text: f.name }));
         let url = null;
-        if (f.blob) {
-          url = URL.createObjectURL(f.blob);
+        if (blob) {
+          url = URL.createObjectURL(blob);
           state.activeObjectUrls.push(url);
           if ((f.mimeType || "").startsWith("image/")) {
             card.appendChild(el("img", { class: "viewer-media", src: url, alt: f.name }));
           } else if ((f.mimeType || "").startsWith("video/")) {
             card.appendChild(el("video", { class: "viewer-media", src: url, controls: "" }));
           }
+        } else if (f.thumbBase64) {
+          card.appendChild(el("img", { class: "viewer-media", src: `data:image/jpeg;base64,${f.thumbBase64}`, alt: f.name }));
+          card.appendChild(el("p", { class: "modal-text", text: t("savedOtherDeviceNote") }));
+        } else {
+          card.appendChild(el("p", { class: "modal-text", text: t("savedOtherDeviceNote") }));
         }
         const actions = el("div", { class: "modal-actions" });
         if (url) {
@@ -1545,26 +2060,96 @@
         document.getElementById("modal-backdrop").classList.add("open");
       }
 
-      // Wire events
+      async function handleGoogleSignIn(linkFromLocalUser) {
+        showStartError("");
+        setBusy(linkFromLocalUser ? t("linkingGoogle") : t("signingIn"));
+        try {
+          const { auth, authMod } = await loadFirebase();
+          const provider = new authMod.GoogleAuthProvider();
+          provider.setCustomParameters({ prompt: "select_account" });
+          let user = null;
+          try {
+            const res = await authMod.signInWithPopup(auth, provider);
+            user = res.user;
+          } catch (popupErr) {
+            if (popupErr && popupErr.code === "auth/popup-blocked") {
+              localStorage.setItem(STORAGE_GOOGLE_HINT, "1");
+              await authMod.signInWithRedirect(auth, provider);
+              return;
+            }
+            throw popupErr;
+          }
+          if (!user) throw new Error("No account returned");
+
+          if (linkFromLocalUser) {
+            await migrateLocalToGoogleAccount(linkFromLocalUser, user);
+            setBusy(null);
+            showToast(t("linkedGoogleToast"));
+            renderPortfolio();
+            showScreen("screen-portfolio");
+          } else {
+            const profile = await ensureGoogleProfileDoc(user);
+            localStorage.removeItem(STORAGE_LOCAL_ACTIVE);
+            localStorage.setItem(STORAGE_GOOGLE_HINT, "1");
+            state.session = {
+              mode: "google",
+              userId: user.uid,
+              name: profile.name,
+              email: profile.email
+            };
+            state.searchQuery = "";
+            state.selectedSubject = null;
+            document.getElementById("search-input").value = "";
+            startGoogleFolderListener(user.uid);
+            setBusy(null);
+            renderPortfolio();
+            showScreen("screen-portfolio");
+          }
+        } catch (err) {
+          setBusy(null);
+          const msg = mapAuthError(err);
+          if (msg) {
+            if (linkFromLocalUser) showToast(msg);
+            else showStartError(msg);
+          }
+        }
+      }
+
+      // ---- Wire UI Events ----
       document.querySelectorAll(".lang-btn").forEach((btn) => {
         btn.addEventListener("click", () => setLanguage(btn.dataset.lang));
       });
-      document.getElementById("start-name").addEventListener("input", updateEnterButton);
-      document.getElementById("start-consent").addEventListener("change", updateEnterButton);
+      document.getElementById("start-consent").addEventListener("change", () => {
+        showStartError("");
+        updateStartButtons();
+      });
+      document.getElementById("start-name").addEventListener("input", updateStartButtons);
+
+      document.getElementById("btn-google").addEventListener("click", () => {
+        if (!document.getElementById("start-consent").checked) return;
+        handleGoogleSignIn(null);
+      });
+
+      document.getElementById("btn-toggle-name-backup").addEventListener("click", () => {
+        if (!document.getElementById("start-consent").checked) return;
+        document.getElementById("name-backup-panel").classList.toggle("open");
+      });
+
       document.getElementById("btn-enter").addEventListener("click", async () => {
-        const name = document.getElementById("start-name").value.trim();
+        const name = document.getElementById("start-name").value.trim().slice(0, 80);
         if (!name || !document.getElementById("start-consent").checked) return;
+        stopListeners();
         const user = { id: uid("stu"), name, createdAt: Date.now() };
-        state.users.unshift(user);
-        saveUsers();
-        state.activeUserId = user.id;
-        localStorage.setItem(STORAGE_ACTIVE_USER, user.id);
+        state.localUsers.unshift(user);
+        saveLocalUsers();
+        localStorage.setItem(STORAGE_LOCAL_ACTIVE, user.id);
+        state.session = { mode: "local", userId: user.id, name: user.name, email: "" };
         state.searchQuery = "";
         state.selectedSubject = null;
         document.getElementById("search-input").value = "";
         document.getElementById("start-name").value = "";
         document.getElementById("start-consent").checked = false;
-        await loadFoldersForUser(user.id);
+        await loadLocalFolders(user.id);
         renderPortfolio();
         showScreen("screen-portfolio");
       });
@@ -1581,15 +2166,30 @@
 
       document.getElementById("btn-open-menu").addEventListener("click", () => { renderMenu(); showScreen("screen-menu"); });
       document.getElementById("btn-menu-back").addEventListener("click", () => { renderPortfolio(); showScreen("screen-portfolio"); });
-      document.getElementById("btn-menu-edit-name").addEventListener("click", () => {
-        const u = currentUser(); if (u) openEditNameModal(u);
+      document.getElementById("btn-menu-edit-name").addEventListener("click", openEditNameModal);
+      document.getElementById("btn-link-google").addEventListener("click", () => {
+        if (!state.session || state.session.mode !== "local") return;
+        const localUser = state.localUsers.find((u) => u.id === state.session.userId) ||
+          { id: state.session.userId, name: state.session.name };
+        handleGoogleSignIn(localUser);
       });
       document.getElementById("btn-open-trash").addEventListener("click", () => { renderTrash(); showScreen("screen-trash"); });
       document.getElementById("btn-trash-back").addEventListener("click", () => { renderMenu(); showScreen("screen-menu"); });
-      document.getElementById("btn-switch-account").addEventListener("click", () => {
-        state.activeUserId = null;
-        localStorage.removeItem(STORAGE_ACTIVE_USER);
+      document.getElementById("btn-switch-account").addEventListener("click", async () => {
+        stopListeners();
+        if (state.session && state.session.mode === "google" && fb) {
+          try { await fb.authMod.signOut(fb.auth); } catch {}
+        }
+        localStorage.removeItem(STORAGE_LOCAL_ACTIVE);
+        localStorage.removeItem(STORAGE_GOOGLE_HINT);
+        state.session = null;
         state.folders = [];
+        state.currentFiles = [];
+        state.searchQuery = "";
+        state.selectedSubject = null;
+        state.purgedOnceForUser = null;
+        document.getElementById("start-consent").checked = false;
+        showStartError("");
         renderStart();
         showScreen("screen-start");
       });
@@ -1608,37 +2208,103 @@
         renderPendingFiles();
       });
       document.getElementById("btn-save-folder").addEventListener("click", async () => {
-        const user = currentUser();
-        const title = document.getElementById("create-title").value.trim();
-        if (!user || !title) return;
-        const folder = {
-          id: uid("fld"),
-          userId: user.id,
-          title,
-          subject: document.getElementById("create-subject").value.trim(),
-          description: document.getElementById("create-desc").value.trim(),
-          fileCount: state.pendingFiles.length,
-          trashed: false,
-          createdAt: Date.now()
-        };
-        await tx("folders", "readwrite", (s) => s.put(folder));
-        for (const f of state.pendingFiles) {
-          await tx("files", "readwrite", (s) => s.put({
-            id: uid("fil"),
-            folderId: folder.id,
-            userId: user.id,
-            name: f.name,
-            mimeType: f.type || "application/octet-stream",
-            size: f.size || 0,
-            blob: f,
-            createdAt: Date.now()
-          }));
+        if (!state.session) return;
+        const title = document.getElementById("create-title").value.trim().slice(0, 120);
+        if (!title) return;
+        const subject = document.getElementById("create-subject").value.trim().slice(0, 80);
+        const description = document.getElementById("create-desc").value.trim().slice(0, 1000);
+        const filesToSave = state.pendingFiles.slice();
+        const folderId = uid("fld");
+
+        setBusy(t("savingBusy"));
+        try {
+          let totalBytes = 0;
+          let cover = null;
+          const prepared = [];
+          for (const f of filesToSave) {
+            totalBytes += (f.size || 0);
+            const thumb = await createImageThumbBase64(f);
+            if (!cover && thumb) cover = thumb;
+            prepared.push({ id: uid("fil"), file: f, thumb });
+          }
+
+          if (state.session.mode === "google") {
+            const { firestore, fsMod } = fb;
+            const folderRef = fsMod.doc(firestore, "users", state.session.userId, "projects", folderId);
+            const folderPayload = {
+              userId: state.session.userId,
+              title,
+              subject,
+              description,
+              itemCount: prepared.length,
+              totalBytes,
+              trashed: false,
+              createdAt: fsMod.serverTimestamp(),
+              updatedAt: fsMod.serverTimestamp()
+            };
+            if (cover) folderPayload.coverThumbBase64 = cover;
+            await fsMod.setDoc(folderRef, folderPayload);
+
+            for (const p of prepared) {
+              const mime = (p.file.type || "application/octet-stream").slice(0, 120);
+              const itemPayload = {
+                userId: state.session.userId,
+                projectId: folderId,
+                kind: kindCode(mime),
+                fileName: (p.file.name || "File").slice(0, 160),
+                mimeType: mime,
+                localUri: `web://idb/${p.id}`,
+                sizeBytes: Math.min(209715200, Math.max(0, p.file.size || 0)),
+                durationSeconds: 0,
+                createdAt: fsMod.serverTimestamp(),
+                updatedAt: fsMod.serverTimestamp()
+              };
+              if (p.thumb) itemPayload.thumbBase64 = p.thumb;
+              await fsMod.setDoc(fsMod.doc(firestore, "users", state.session.userId, "projects", folderId, "items", p.id), itemPayload);
+              await idbTx("files", "readwrite", (s) => s.put({
+                id: p.id, folderId, userId: state.session.userId,
+                name: p.file.name, mimeType: mime, size: p.file.size || 0, blob: p.file, createdAt: Date.now()
+              })).catch(() => {});
+            }
+          } else {
+            const folder = {
+              id: folderId,
+              userId: state.session.userId,
+              title,
+              subject,
+              description,
+              itemCount: prepared.length,
+              fileCount: prepared.length,
+              totalBytes,
+              coverThumbBase64: cover,
+              trashed: false,
+              createdAt: Date.now()
+            };
+            await idbTx("folders", "readwrite", (s) => s.put(folder));
+            for (const p of prepared) {
+              await idbTx("files", "readwrite", (s) => s.put({
+                id: p.id, folderId, userId: state.session.userId,
+                kind: kindCode(p.file.type),
+                name: p.file.name,
+                mimeType: p.file.type || "application/octet-stream",
+                size: p.file.size || 0,
+                thumbBase64: p.thumb,
+                blob: p.file,
+                createdAt: Date.now()
+              }));
+            }
+            state.folders.unshift(folder);
+          }
+
+          state.pendingFiles = [];
+          setBusy(null);
+          showToast(t("folderSavedToast"));
+          renderPortfolio();
+          showScreen("screen-portfolio");
+        } catch (err) {
+          setBusy(null);
+          showToast(err.message || "Could not save folder");
         }
-        state.folders.unshift(folder);
-        state.pendingFiles = [];
-        showToast(t("folderSavedToast"));
-        renderPortfolio();
-        showScreen("screen-portfolio");
       });
 
       document.getElementById("btn-detail-back").addEventListener("click", () => { renderPortfolio(); showScreen("screen-portfolio"); });
@@ -1650,9 +2316,18 @@
         const f = state.folders.find((x) => x.id === state.currentFolderId && !x.trashed);
         if (!f) return;
         openConfirmModal(t("moveToTrashTitle"), t("moveToTrashMessage"), t("moveToTrashConfirm"), async () => {
-          f.trashed = true;
-          f.trashedAt = Date.now();
-          await tx("folders", "readwrite", (s) => s.put(f));
+          if (state.session.mode === "google") {
+            const { firestore, fsMod } = fb;
+            await fsMod.updateDoc(fsMod.doc(firestore, "users", state.session.userId, "projects", f.id), {
+              trashed: true,
+              trashedAt: fsMod.serverTimestamp(),
+              updatedAt: fsMod.serverTimestamp()
+            });
+          } else {
+            f.trashed = true;
+            f.trashedAt = Date.now();
+            await idbTx("folders", "readwrite", (s) => s.put(f));
+          }
           showToast(t("movedToTrashToast"));
           renderPortfolio();
           showScreen("screen-portfolio");
@@ -1665,23 +2340,70 @@
         const picked = Array.from(e.target.files || []);
         e.target.value = "";
         const f = state.folders.find((x) => x.id === state.currentFolderId && !x.trashed);
-        if (!f || !picked.length) return;
-        for (const file of picked) {
-          await tx("files", "readwrite", (s) => s.put({
-            id: uid("fil"),
-            folderId: f.id,
-            userId: f.userId,
-            name: file.name,
-            mimeType: file.type || "application/octet-stream",
-            size: file.size || 0,
-            blob: file,
-            createdAt: Date.now()
-          }));
+        if (!f || !picked.length || !state.session) return;
+        setBusy(t("savingBusy"));
+        try {
+          let addBytes = 0;
+          let firstThumb = f.coverThumbBase64 || null;
+          for (const file of picked) {
+            const fileId = uid("fil");
+            const mime = (file.type || "application/octet-stream").slice(0, 120);
+            const thumb = await createImageThumbBase64(file);
+            if (!firstThumb && thumb) firstThumb = thumb;
+            addBytes += (file.size || 0);
+
+            if (state.session.mode === "google") {
+              const { firestore, fsMod } = fb;
+              const itemPayload = {
+                userId: state.session.userId,
+                projectId: f.id,
+                kind: kindCode(mime),
+                fileName: (file.name || "File").slice(0, 160),
+                mimeType: mime,
+                localUri: `web://idb/${fileId}`,
+                sizeBytes: Math.min(209715200, Math.max(0, file.size || 0)),
+                durationSeconds: 0,
+                createdAt: fsMod.serverTimestamp(),
+                updatedAt: fsMod.serverTimestamp()
+              };
+              if (thumb) itemPayload.thumbBase64 = thumb;
+              await fsMod.setDoc(fsMod.doc(firestore, "users", state.session.userId, "projects", f.id, "items", fileId), itemPayload);
+            }
+            await idbTx("files", "readwrite", (s) => s.put({
+              id: fileId, folderId: f.id, userId: state.session.userId,
+              kind: kindCode(mime),
+              name: file.name,
+              mimeType: mime,
+              size: file.size || 0,
+              thumbBase64: thumb,
+              blob: file,
+              createdAt: Date.now()
+            }));
+          }
+
+          if (state.session.mode === "google") {
+            const { firestore, fsMod } = fb;
+            const upd = {
+              itemCount: (f.itemCount || 0) + picked.length,
+              totalBytes: (f.totalBytes || 0) + addBytes,
+              updatedAt: fsMod.serverTimestamp()
+            };
+            if (firstThumb && !f.coverThumbBase64) upd.coverThumbBase64 = firstThumb;
+            await fsMod.updateDoc(fsMod.doc(firestore, "users", state.session.userId, "projects", f.id), upd);
+          } else {
+            f.itemCount = (f.itemCount || 0) + picked.length;
+            f.fileCount = f.itemCount;
+            f.coverThumbBase64 = firstThumb;
+            await idbTx("folders", "readwrite", (s) => s.put(f));
+            state.currentFiles = await getLocalFilesForFolder(f.id);
+            await renderDetailFilesList();
+          }
+          setBusy(null);
+          showToast(t("filesAdded")(picked.length));
+        } catch (err) {
+          setBusy(null);
+          showToast(err.message || "Could not add files");
         }
-        f.fileCount = (f.fileCount || 0) + picked.length;
-        await tx("folders", "readwrite", (s) => s.put(f));
-        showToast(t("filesAdded")(picked.length));
-        renderDetail();
       });
 
       document.getElementById("modal-backdrop").addEventListener("click", (e) => {
@@ -1691,9 +2413,53 @@
       async function boot() {
         applyLanguage();
         db = await openDb();
-        const user = currentUser();
-        if (user) {
-          await loadFoldersForUser(user.id);
+
+        // Check for returning redirect sign-in or existing Google session if user previously signed in
+        if (localStorage.getItem(STORAGE_GOOGLE_HINT) === "1") {
+          try {
+            const { auth, authMod } = await loadFirebase();
+            try {
+              const redirectRes = await authMod.getRedirectResult(auth);
+              if (redirectRes && redirectRes.user) {
+                const profile = await ensureGoogleProfileDoc(redirectRes.user);
+                state.session = {
+                  mode: "google",
+                  userId: redirectRes.user.uid,
+                  name: profile.name,
+                  email: profile.email
+                };
+                startGoogleFolderListener(redirectRes.user.uid);
+                renderPortfolio();
+                showScreen("screen-portfolio");
+                return;
+              }
+            } catch {}
+
+            const existingUser = await new Promise((resolve) => {
+              const unsub = authMod.onAuthStateChanged(auth, (u) => { unsub(); resolve(u); });
+            });
+            if (existingUser) {
+              const profile = await ensureGoogleProfileDoc(existingUser);
+              state.session = {
+                mode: "google",
+                userId: existingUser.uid,
+                name: profile.name,
+                email: profile.email
+              };
+              startGoogleFolderListener(existingUser.uid);
+              renderPortfolio();
+              showScreen("screen-portfolio");
+              return;
+            }
+          } catch {}
+        }
+
+        // Otherwise resume local name-only session if present
+        const localId = localStorage.getItem(STORAGE_LOCAL_ACTIVE);
+        const localUser = localId ? state.localUsers.find((u) => u.id === localId) : null;
+        if (localUser) {
+          state.session = { mode: "local", userId: localUser.id, name: localUser.name, email: "" };
+          await loadLocalFolders(localUser.id);
           renderPortfolio();
           showScreen("screen-portfolio");
         } else {
